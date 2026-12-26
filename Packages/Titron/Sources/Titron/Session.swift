@@ -103,6 +103,7 @@ import TranslationLlama
     private var isIdle = false
     private var startsWhenReady = false
     private var justStopped = false
+    private var hidesMessage: Task<Void, Never>?
     /// Something plays and only silence comes. Without the permission macOS sends silence and no error.
     private var hearsNothing = false
     private(set) var heardSound = false
@@ -233,7 +234,8 @@ import TranslationLlama
             if isWanted { return begin() }
             if ending == .stopped {
                 justStopped = true
-                Task { try? await Task.sleep(for: .seconds(2)); justStopped = false }
+                hidesMessage?.cancel()
+                hidesMessage = Task { if (try? await Task.sleep(for: .seconds(2))) != nil { justStopped = false } }
             }
             await splitting?.value
             // By now the user may have turned the translation on again.
@@ -341,6 +343,7 @@ import TranslationLlama
         if isOutdated { await closeEngines() }
         let engines = if let engines { engines } else { try await load() }
         self.engines = engines
+        await engines.translator.keep(keptTerms)  // Only now: a change during the loading had no translator to go to.
         await splitting?.value  // Its answers are in the language of the last run.
         await backlog?.value
         var given: Language?
@@ -382,6 +385,7 @@ import TranslationLlama
                 try? await Task.sleep(for: showsLoudness ? .milliseconds(100) : .seconds(1))
                 // Off the main actor: the audio system may answer slowly.
                 let level = await pipeline.level, plays = await Task.detached { isAnythingPlaying() }.value, now = ContinuousClock.now
+                if Task.isCancelled { return }  // The next run may have begun, its state is not for this one.
                 heardSound = heardSound || level > 0 || !phrases.isEmpty  // A quiet moment may hit every sample.
                 if showsLoudness { loudness = level }
                 if !plays || heardSound { lastQuiet = now }
@@ -390,7 +394,7 @@ import TranslationLlama
                 isIdle = now - lastChange > .seconds(plays && !phrases.isEmpty ? 300 : 60)
                 if now - lastChange > restsAfter { await engines.translator.rest() }
                 if now - lastLook >= .seconds(1) { lastLook = now; await lookForCalls() }
-                if await pipeline.failuresInARow >= 3 {
+                if await pipeline.failuresInARow >= 3, !Task.isCancelled {
                     defer { lastRepair = now }
                     return replaceEngines(isHopeless: now - lastRepair < .seconds(60))
                 }
@@ -486,7 +490,6 @@ import TranslationLlama
         let model = models.usable ?? models.translator, speech = try await AudioCppSession.load(models.file(.gigaAM))
         do {
             let translator = try await LlamaTranslator.load(models.file(model))
-            await translator.keep(keptTerms)
             return (speech, translator, model)
         } catch {
             await speech.close()
