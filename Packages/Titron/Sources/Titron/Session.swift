@@ -125,7 +125,7 @@ import TranslationLlama
         NSWorkspace.shared.open(texts)
     }
 
-    var lacksSound: Bool { state == .noAccess || state == .running && hearsNothing }
+    private var lacksSound: Bool { state == .noAccess || state == .running && hearsNothing }
 
     var icon: TrayIcon {
         if state == .failed { return .alert }
@@ -133,43 +133,28 @@ import TranslationLlama
         return lacksSound || state == .running && savesText && cannotSave ? .alert : state == .running ? .on : .off
     }
 
-    /// nil when the chosen models are on disk. No percentage: an open menu is made anew with every change of what it shows, and nothing in it can be chosen.
-    var downloadStatus: String? {
-        switch models.state {
-        case .running: String(localized: "Downloading models")
-        case .verifying: String(localized: "Checking files")
-        case .failed: String(localized: "Download interrupted")
-        case .idle: String(localized: "Models not downloaded")
-        case .ready: nil
-        }
+    var menu: MenuState {
+        MenuState(hasModels: models.usable != nil, download: models.state, state: state, isWanted: isWanted, hearsNothing: hearsNothing, lacksMicrophone: lacksMicrophone,
+                  microphoneFails: savesText && savesMyWords && myWords.hasFailed, cannotSave: savesText && cannotSave, hotKeyIsTaken: hotKeyIsTaken)
     }
 
-    /// A translation at work with the old translator is not hidden by the download of the new one.
+    /// For VoiceOver. A translation at work with the old translator is not hidden by the download of the new one.
     var status: String {
-        if state == .stopped, models.usable == nil, let downloadStatus { return downloadStatus }
+        if state == .stopped, models.usable == nil, let download = menu.problems.first { return download.title }
         return switch state {
         case .stopped: String(localized: "Translation is off")
         case .loading: String(localized: "Starting translation")
-        case .running: hearsNothing ? String(localized: "No sound") : String(localized: "Translation is on")
+        case .running: hearsNothing ? String(localized: "Titron can’t hear the apps") : String(localized: "Translation is on")
         case .noAccess: String(localized: "Can’t connect to the sound of the Mac")
         case .failed: String(localized: "Can’t start the translation")
         }
     }
 
-    /// What the menu says above its commands. Nothing when the command to turn the translation on or off already tells the state.
-    var menuStatus: [String] {
-        let isPlain = state == .stopped || state == .running && !lacksSound
-        return [isPlain ? "" : status, statusDetail].filter { !$0.isEmpty }
-    }
-
-    /// The second line of the status, empty when there is nothing to add.
+    /// What of a transcript does not get into the file, empty when all does. For VoiceOver too.
     var statusDetail: String {
-        guard state == .running else { return "" }
-        guard !hearsNothing, savesText else { return "" }
-        if cannotSave { return String(localized: "The transcript is not saved: can’t write the file") }
-        if lacksMicrophone { return String(localized: "Saving transcript without your words: no microphone access") }
-        if savesMyWords, myWords.hasFailed { return String(localized: "Saving transcript without your words: the microphone does not work") }
-        return myWords.areHeard ? String(localized: "Saving transcript and your words") : String(localized: "Saving transcript")
+        guard state == .running, !hearsNothing else { return "" }
+        if menu.cannotSave { return String(localized: "The transcript is not saved") }
+        return menu.lacksMicrophone || menu.microphoneFails ? String(localized: "Your words are not saved") : ""
     }
 
     var lacksMicrophone: Bool { savesText && savesMyWords && myWords.isDenied }

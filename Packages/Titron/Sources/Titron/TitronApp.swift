@@ -128,27 +128,12 @@ struct MenuContent: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        let lines = session.menuStatus
-        if session.models.state != .idle, let download = session.downloadStatus { Button(download) {}.disabled(true) }
-        if !lines.isEmpty {
-            Button {} label: {
-                Text(lines[0])
-                if lines.count > 1 { Text(lines[1]) }
-            }.disabled(true)
-        }
-        if session.lacksSound { Button("Allow Audio Recording") { session.openPrivacySettings() } }
-        if session.lacksMicrophone { Button("Allow Microphone") { session.openPrivacySettings("Microphone") } }
-        if session.state == .running && session.isWanted {
-            Button("Turn Off Translation", action: session.stop).keyboardShortcut(hotKey)
-        } else {
-            // Without the models it leads to their download.
-            Button("Turn On Translation") { if session.models.usable != nil { session.start() } else { openSettings() } }.keyboardShortcut(hotKey).disabled(session.state == .loading)
-        }
-        if session.hotKeyIsTaken { Text("⌃⌘M is taken by another app") }
+        let menu = session.menu
+        ForEach(menu.problems, id: \.title) { item($0) }
+        if let line = menu.translation { item(line).keyboardShortcut(hotKey) }
         Divider()
         // Not `Picker` and `Section`: they put a separator at the edge of a submenu.
-        Menu("Audio Source") {
-            Text("Untick an app to leave it out")
+        Menu("Sound from Apps") {
             ForEach(apps, id: \.self) { app in
                 Toggle(isOn: hears(app)) { Label { Text(appName(app)) } icon: { Image(nsImage: appIcon(app)) } }
             }
@@ -166,10 +151,29 @@ struct MenuContent: View {
         Divider()
         Toggle("Save Transcripts", isOn: $session.savesText)
         if session.hasTexts { Button("Open Transcripts Folder", action: session.openTexts) }
+        Divider()
         if session.updates.isAvailable { Button("Update Available…", action: session.updates.check) }
         Button("Settings…", action: openSettings).keyboardShortcut(",")
-        Divider()
         Button("Quit Titron") { NSApp.terminate(nil) }.keyboardShortcut("q")
+    }
+
+    private func item(_ line: MenuLine) -> some View {
+        Button { choose(line.action) } label: {
+            Text(line.title)
+            if !line.reason.isEmpty { Text(line.reason) }
+        }.disabled(line.action == .none)
+    }
+
+    private func choose(_ action: MenuLine.Action) {
+        switch action {
+        case .none: break
+        case .settings: openSettings()
+        case .soundAccess: session.openPrivacySettings()
+        case .microphoneAccess: session.openPrivacySettings("Microphone")
+        case .folder: session.openTexts()
+        case .start: session.start()
+        case .stop: session.stop()
+        }
     }
 
     private var hotKey: KeyboardShortcut? { session.hotKeyIsTaken ? nil : KeyboardShortcut("m", modifiers: [.control, .command]) }

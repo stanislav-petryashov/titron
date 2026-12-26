@@ -6,7 +6,7 @@ import SpeechAudioCpp
 /// What the user says: never on the screen, only in the file, and only while another program, such as a call, uses the microphone.
 /// Opened by Titron alone, the microphone would make the sound of AirPods worse and hear people around during a film.
 @MainActor @Observable final class MyWords {
-    private(set) var areHeard = false { didSet { if oldValue, !areHeard { lastHeard = .now } } }
+    private var areHeard = false { didSet { if oldValue, !areHeard { lastHeard = .now } } }
     private var lastHeard = Date.distantPast
     private(set) var isDenied = false
     /// The microphone does not work although it may be used.

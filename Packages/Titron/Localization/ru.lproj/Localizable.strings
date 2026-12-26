@@ -1,30 +1,29 @@
 /* The keys are the English texts from the code. scripts/check_strings.sh finds missing and unused ones. */
 
 /* Status */
-"Downloading models" = "Загрузка моделей";
 "Checking files" = "Проверка файлов";
-"Download interrupted" = "Загрузка прервалась";
-"Models not downloaded" = "Модели не скачаны";
-"Translation is off" = "Перевод остановлен";
+"Translation is off" = "Перевод выключен";
 "Starting translation" = "Запуск перевода";
-"No sound" = "Звука нет";
 "Translation is on" = "Перевод включён";
 "Can’t connect to the sound of the Mac" = "Не удалось подключиться к звуку Mac";
 "Can’t start the translation" = "Не удалось запустить перевод";
 "Audio is processed on this Mac and is never sent anywhere. The models are downloaded once, after that no internet is needed." = "Звук обрабатывается на этом Mac и никуда не отправляется. Модели скачиваются один раз, потом интернет не нужен.";
-"The transcript is not saved: can’t write the file" = "Текст не сохраняется: ошибка записи";
-"Saving transcript without your words: no microphone access" = "Текст сохраняется без моих слов: нет доступа к микрофону";
-"Saving transcript without your words: the microphone does not work" = "Текст сохраняется без моих слов: микрофон не работает";
-"Saving transcript and your words" = "Текст и мои слова сохраняются";
-"Saving transcript" = "Текст сохраняется";
 
 /* Menu */
+"Download Models…" = "Скачать модели…";
+"Downloading Models…" = "Загрузка моделей…";
+"Checking Files…" = "Проверка файлов…";
+"Download Interrupted…" = "Загрузка прервалась…";
+"Titron can’t hear the apps" = "Titron не слышит звук программ";
+"Your words are not saved" = "Ваши слова не сохраняются";
+"The microphone does not work" = "Микрофон не работает";
+"The transcript is not saved" = "Текст не сохраняется";
+"Can’t write the file. Open the folder" = "Ошибка записи. Открыть папку";
+"Sound from Apps" = "Звук из программ";
 "Allow Audio Recording" = "Разрешить запись звука";
 "Allow Microphone" = "Разрешить микрофон";
 "Turn Off Translation" = "Выключить перевод";
 "Turn On Translation" = "Включить перевод";
-"Audio Source" = "Источник звука";
-"Untick an app to leave it out" = "Снимите галочку, чтобы не переводить программу";
 "Subtitles" = "Субтитры";
 "Bar" = "Полоса";
 "Column" = "Колонка";

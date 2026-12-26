@@ -54,7 +54,7 @@ import SwiftUI
         let previous = Self.last
         task = Task {
             await previous?.value
-            let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Downloading models")  // The Mac does not fall asleep.
+            let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "model download")  // The Mac does not fall asleep.
             defer { ProcessInfo.processInfo.endActivity(activity) }
             do {
                 for model in wanted {
