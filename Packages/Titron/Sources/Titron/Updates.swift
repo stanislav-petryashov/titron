@@ -1,25 +1,28 @@
 import AppKit
 import Sparkle
 
-/// New versions of the app. Sparkle downloads, checks and installs them, and asks at the second launch whether to look for them by itself.
+/// New versions of the app. Sparkle looks for them once a day, and downloads, checks and installs one after a click.
 @MainActor @Observable final class Updates: NSObject, SPUUpdaterDelegate, @MainActor SPUStandardUserDriverDelegate {
-    private(set) var isAvailable = false
-    /// Sparkle keeps the answer of the user, this is its copy for the settings.
-    private(set) var checksByItself = false
+    /// A newer version, known also after a restart, before the next check.
+    private(set) var found: String?
+    @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private(set) lazy var controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: self, userDriverDelegate: self)
-    @ObservationIgnored private var observation: NSKeyValueObservation?
 
-    func start() {
-        controller.startUpdater()
-        observation = controller.updater.observe(\.automaticallyChecksForUpdates, options: .initial) { [weak self] _, _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                self.checksByItself = self.controller.updater.automaticallyChecksForUpdates
-            }
-        }
+    init(defaults: UserDefaults = .standard, version: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") {
+        self.defaults = defaults
+        found = defaults.string(forKey: "foundVersion").flatMap { SUStandardVersionComparator.default.compareVersion($0, toVersion: version) == .orderedDescending ? $0 : nil }
     }
 
-    func checkByItself(_ isOn: Bool) { controller.updater.automaticallyChecksForUpdates = isOn }
+    func start() {
+        // Titron 0.2.0 asked, and the stored "Don't Check" wins over Info.plist.
+        if !controller.updater.automaticallyChecksForUpdates { controller.updater.automaticallyChecksForUpdates = true }
+        controller.startUpdater()
+    }
+
+    func remember(_ version: String?) {
+        found = version
+        defaults.set(version, forKey: "foundVersion")
+    }
 
     /// Also shows the update that was found in the background.
     func check() {
@@ -27,10 +30,14 @@ import Sparkle
         controller.checkForUpdates(nil)
     }
 
-    func chose(_ choice: SPUUserUpdateChoice) { if choice == .skip { isAvailable = false } }
+    func chose(_ choice: SPUUserUpdateChoice) { if choice == .skip { remember(nil) } }
 
-    func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) { isAvailable = true }
-    func updaterDidNotFindUpdate(_ updater: SPUUpdater, error: any Error) { isAvailable = false }
+    func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) { remember(item.displayVersionString) }
+    /// Without a network nothing is known of the version found before.
+    func updaterDidNotFindUpdate(_ updater: SPUUpdater, error: any Error) {
+        let error = error as NSError
+        if error.domain == SUSparkleErrorDomain, error.code == Int(SUError.noUpdateError.rawValue) { remember(nil) }
+    }
     func updater(_ updater: SPUUpdater, userDidMake choice: SPUUserUpdateChoice, forUpdate updateItem: SUAppcastItem, state: SPUUserUpdateState) { chose(choice) }
 
     // A window that opens by itself could cover a call, so the menu tells of the update instead.

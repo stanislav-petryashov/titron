@@ -37,6 +37,7 @@ if [ "$made" != "$(cat "$package/.build/$product.made" 2>/dev/null)" ]; then
 <key>LSUIElement</key><true/>
 <key>SUFeedURL</key><string>https://github.com/stanislav-petryashov/titron/releases/latest/download/appcast.xml</string>
 <key>SUPublicEDKey</key><string>0CU/AjIzY92ULVTN1nnRyGd1Umd4tPAB/oRlqFsmMmA=</string>
+<key>SUEnableAutomaticChecks</key><true/>
 <key>SUAllowsAutomaticUpdates</key><false/>
 <key>NSAudioCaptureUsageDescription</key><string>Titron needs the sound of your Mac for the subtitles. It stays in memory and is not recorded.</string>
 <key>NSMicrophoneUsageDescription</key><string>Titron needs the microphone to save your words in calls. Only text goes to the disk.</string>

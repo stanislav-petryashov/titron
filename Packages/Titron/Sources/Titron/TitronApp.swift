@@ -156,7 +156,7 @@ struct MenuContent: View {
         Toggle("Save Transcripts", isOn: $session.savesText)
         if session.hasTexts { Button("Open Transcripts Folder", action: session.openTexts) }
         Divider()
-        if session.updates.isAvailable { Button("Update Available…", action: session.updates.check) }
+        if let version = session.updates.found { Button("Update to \(version)…", action: session.updates.check) }
         Button("Settings…", action: openWindow.settings).keyboardShortcut(",")
         Button("Quit Titron") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }

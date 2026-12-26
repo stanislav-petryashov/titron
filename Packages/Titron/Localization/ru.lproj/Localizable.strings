@@ -34,7 +34,7 @@
 "Medium" = "Обычный";
 "Large" = "Крупный";
 "English Text" = "Английский текст";
-"Update Available…" = "Доступно обновление…";
+"Update to %@…" = "Обновить до %@…";
 "Settings…" = "Настройки…";
 "Quit Titron" = "Завершить Titron";
 
@@ -88,8 +88,6 @@
 "Show in Finder" = "Показать в Finder";
 
 /* Updates */
-"Updates" = "Обновления";
-"Check Automatically" = "Проверять автоматически";
 "Version %@" = "Версия %@";
 "Check Now" = "Проверить";
 

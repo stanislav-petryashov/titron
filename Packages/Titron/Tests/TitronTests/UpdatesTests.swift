@@ -1,26 +1,50 @@
+import Foundation
 import Sparkle
 import Testing
 @testable import Titron
 
-@MainActor struct UpdatesTests {
-    private let updates = Updates(), update = SUAppcastItem.empty()
+@MainActor final class UpdatesTests {
+    private let suite = UUID().uuidString
+    private lazy var defaults = UserDefaults(suiteName: suite)!
+
+    isolated deinit { defaults.removePersistentDomain(forName: suite) }
+
+    private func updates(_ version: String = "0.2.0") -> Updates { Updates(defaults: defaults, version: version) }
 
     @Test func aFoundUpdateOpensNoWindow() {
-        #expect(!updates.standardUserDriverShouldHandleShowingScheduledUpdate(update, andInImmediateFocus: true))
-        #expect(updates.supportsGentleScheduledUpdateReminders)
+        #expect(!updates().standardUserDriverShouldHandleShowingScheduledUpdate(.empty(), andInImmediateFocus: true))
+        #expect(updates().supportsGentleScheduledUpdateReminders)
     }
 
-    @Test func theMenuTellsOfAnUpdateUntilItIsSkippedOrGone() {
-        let updater = updates.controller.updater
-        #expect(!updates.isAvailable)
-        updates.updater(updater, didFindValidUpdate: update)
-        #expect(updates.isAvailable)
+    @Test func aFoundVersionIsKnownAfterARestartUntilItRuns() {
+        let updates = updates()
+        #expect(updates.found == nil)
+        updates.remember("0.3.0")
+        #expect(updates.found == "0.3.0")
+        #expect(self.updates().found == "0.3.0")
+        #expect(self.updates("0.3.0").found == nil)
+        #expect(self.updates("0.10.0").found == nil, "the parts are numbers, not text")
+        updates.remember("0.10.0")
+        #expect(self.updates("0.9.0").found == "0.10.0")
+    }
+
+    @Test func onlyASkippedVersionIsForgotten() {
+        let updates = updates()
+        updates.remember("0.3.0")
         updates.chose(.dismiss)
-        #expect(updates.isAvailable)
+        updates.chose(.install)
+        #expect(updates.found == "0.3.0")
         updates.chose(.skip)
-        #expect(!updates.isAvailable)
-        updates.updater(updater, didFindValidUpdate: update)
-        updates.updaterDidNotFindUpdate(updater, error: CocoaError(.featureUnsupported))
-        #expect(!updates.isAvailable)
+        #expect(updates.found == nil)
+        #expect(self.updates().found == nil)
+    }
+
+    @Test func aFailedCheckForgetsNothing() {
+        let updates = updates(), updater = updates.controller.updater
+        updates.remember("0.3.0")
+        updates.updaterDidNotFindUpdate(updater, error: URLError(.notConnectedToInternet))
+        #expect(updates.found == "0.3.0")
+        updates.updaterDidNotFindUpdate(updater, error: NSError(domain: SUSparkleErrorDomain, code: 1001))
+        #expect(updates.found == nil)
     }
 }
