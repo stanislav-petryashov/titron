@@ -2,7 +2,7 @@
 # Usage: app.sh <Titron | titron-bench>. Builds the product as a signed app: Packages/Titron/.build/<product>.app
 set -euo pipefail
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
-product="$1" version=0.3.0
+product="$1" version=0.4.0
 root="$(cd "$(dirname "$0")/.." && pwd)"; package="$root/Packages/Titron"; built="$package/.build/out/Products/Release"; app="$package/.build/$product.app"
 "$root/scripts/audiocpp.sh" >&2
 swift build -c release --product "$product" --build-system swiftbuild --package-path "$package" >&2
