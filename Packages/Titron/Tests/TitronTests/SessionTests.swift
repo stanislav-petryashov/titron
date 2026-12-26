@@ -89,7 +89,7 @@ private actor Factory {
 
     private func session(soundFailure: (any Error)? = nil) throws -> Session {
         sandbox.defaults.set("ru", forKey: "language")
-        return Session(models: try sandbox.models(.translatorE4B, whole: [.gigaAM, .translatorE4B]), engines: Engines(
+        let session = Session(models: try sandbox.models(.translatorE4B, whole: [.gigaAM, .translatorE4B]), engines: Engines(
             speech: { [factory] _ in await factory.speech() },
             translator: { [factory] _ in try await factory.translator() },
             sound: { [factory] _, _ in
@@ -97,6 +97,9 @@ private actor Factory {
                 Task { await factory.add(sound) }
                 return sound
             }))
+        // These two are not in the sandbox: turned on, they would open the microphone and write to ~/Titron.
+        (session.savesText, session.savesMyWords) = (false, false)
+        return session
     }
 
     private func wait(_ what: Comment, seconds: Double = 10, until isTrue: () async -> Bool) async throws {
