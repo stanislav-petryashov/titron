@@ -1,0 +1,2 @@
+"NSAudioCaptureUsageDescription" = "Titron necesita el sonido de tu Mac para los subtítulos. Se queda en la memoria y no se graba.";
+"NSMicrophoneUsageDescription" = "Titron necesita el micrófono para guardar lo que dices en las llamadas. En el disco solo se guarda texto.";

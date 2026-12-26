@@ -1,0 +1,139 @@
+/* The keys are the English texts from the code. scripts/check_strings.sh finds missing and unused ones. */
+
+/* Status */
+"Checking files" = "Verificando archivos";
+"Translation is off" = "La traducción está desactivada";
+"Starting translation" = "Iniciando la traducción";
+"Translation is on" = "La traducción está activada";
+"Can’t connect to the sound of the Mac" = "No se puede acceder al sonido de tu Mac";
+"Can’t start the translation" = "No se puede iniciar la traducción";
+
+/* Menu */
+"Download Models…" = "Descargar modelos…";
+"Downloading Models…" = "Descargando modelos…";
+"Checking Files…" = "Verificando archivos…";
+"Download Interrupted…" = "Descarga interrumpida…";
+"Titron can’t hear the apps" = "Titron no oye las apps";
+"Your words are not saved" = "Tus palabras no se guardan";
+"The microphone does not work" = "El micrófono no funciona";
+"The transcript is not saved" = "La transcripción no se guarda";
+"Can’t write the file. Open the folder" = "No se puede guardar el archivo. Abrir la carpeta";
+"Sound from Apps" = "Sonido de las apps";
+"Allow Audio Recording" = "Permitir grabación de audio";
+"Allow Microphone" = "Permitir acceso al micrófono";
+"Turn Off Translation" = "Desactivar traducción";
+"Turn On Translation" = "Activar traducción";
+"Subtitles" = "Subtítulos";
+"Bar" = "Barra";
+"Column" = "Columna";
+"Show as Bar" = "Mostrar como barra";
+"Show as Column" = "Mostrar como columna";
+"Text Size" = "Tamaño del texto";
+"Small" = "Pequeño";
+"Medium" = "Mediano";
+"Large" = "Grande";
+"English Text" = "Texto en inglés";
+"Update to %@…" = "Actualizar a la versión %@…";
+"Settings…" = "Ajustes…";
+"Quit Titron" = "Salir de Titron";
+
+/* Subtitle window */
+"Titron Subtitles" = "Subtítulos de Titron";
+"Waiting for English speech" = "Esperando a que alguien hable en inglés";
+"If something is playing, allow audio recording." = "Si hay algo sonando, permite la grabación de audio.";
+"If something is playing, allow audio recording or tick the app in Sound from Apps." = "Si hay algo sonando, permite la grabación de audio o marca la app en «Sonido de las apps».";
+"If trying again doesn’t help, turn on Titron under System Audio Recording Only." = "Si reintentar no funciona, activa Titron en «Solo grabación de audio del sistema».";
+"If trying again doesn’t help, choose the other translation." = "Si reintentar no funciona, elige la otra opción de traducción.";
+"Your voice is not translated" = "Tu voz no se traduce";
+"Try Again" = "Reintentar";
+
+/* Settings */
+"Titron Settings" = "Ajustes de Titron";
+"Titron translates English speech into subtitles" = "Titron traduce lo que se dice en inglés y lo muestra en subtítulos";
+"The sound is never sent anywhere." = "El sonido nunca se envía a ninguna parte.";
+"After the download macOS asks for permission to record audio. Allow it, and the translation starts. The Titron icon %@ will be in the menu bar, not in the Dock." = "Después de la descarga, macOS pedirá permiso para grabar audio. Si lo permites, la traducción empezará. El icono de Titron %@ estará en la barra de menús, no en el Dock.";
+"Audio is processed on this Mac and is never sent anywhere." = "El audio se procesa en tu Mac y nunca se envía a ninguna parte.";
+"Translation" = "Traducción";
+"Translation Language" = "Idioma de la traducción";
+"More Accurate" = "Más precisa";
+"Lighter" = "Más ligera";
+"5.9 GB of RAM" = "5,9 GB de RAM";
+"3.8 GB of RAM, half the energy, more mistakes" = "3,8 GB de RAM, la mitad de energía, más errores";
+"%@, recommended for this Mac" = "%@, opción recomendada para tu Mac";
+"Downloaded %@ of %@ GB" = "Descargados %@ de %@ GB";
+"Downloading, %@ of %@ GB, about %lld min left. The translation switches by itself." = "Descargando: %@ de %@ GB, quedan unos %lld min. Titron cambiará de traducción al terminar.";
+"Downloading, %@ of %@ GB. The translation switches by itself." = "Descargando: %@ de %@ GB. Titron cambiará de traducción al terminar.";
+"Download %@ GB" = "Descargar %@ GB";
+"Continue" = "Continuar";
+"Delete…" = "Eliminar…";
+"Delete the “%@” model" = "Eliminar el modelo «%@»";
+"Delete the “%@” model?" = "¿Eliminar el modelo «%@»?";
+"This frees %@ GB. You can download the model again." = "Se liberarán %@ GB. Puedes volver a descargar el modelo.";
+"Delete" = "Eliminar";
+"Cancel" = "Cancelar";
+"Transcripts" = "Transcripciones";
+"Open Transcripts Folder" = "Abrir carpeta de transcripciones";
+"⌃⌘M is taken by another app" = "Otra app ya usa ⌃⌘M";
+"Save Transcripts" = "Guardar transcripciones";
+"Voice %lld" = "Voz %lld";
+"Save to File" = "Guardar en archivo";
+"To the %@ folder. Each voice gets its own colour in the subtitles." = "En la carpeta %@. Cada voz tendrá su propio color en los subtítulos.";
+"Include Your Words" = "Incluir tus palabras";
+"Uses the microphone, even when you’re muted in the call" = "Usa el micrófono, aunque lo tengas silenciado en la llamada";
+"No microphone access" = "Sin acceso al micrófono";
+
+/* About Titron */
+"About Titron" = "Acerca de Titron";
+"Translated subtitles for English speech" = "Subtítulos traducidos del inglés hablado";
+"Version %@" = "Versión %@";
+"Checking for updates…" = "Buscando actualizaciones…";
+"Titron is up to date" = "Titron está actualizado";
+"Update to %@" = "Actualizar a la versión %@";
+"Update download" = "Descarga de la actualización";
+"Downloading, %lld%%" = "Descargando: %lld %%";
+"Preparing the update…" = "Preparando la actualización…";
+"Restart Titron" = "Reiniciar Titron";
+"Restarting…" = "Reiniciando…";
+"To update, move Titron to the Applications folder and open it from there" = "Para actualizar, mueve Titron a la carpeta Aplicaciones y ábrelo desde ahí";
+"Couldn’t check for updates" = "No se pudieron buscar actualizaciones";
+"Couldn’t update Titron" = "No se pudo actualizar Titron";
+"What’s New" = "Novedades";
+"What’s New in %@" = "Novedades de la versión %@";
+"Source Code" = "Código fuente";
+"Report a Problem" = "Informar de un problema";
+"Privacy" = "Privacidad";
+"README.md#privacy" = "README.es.md#privacidad";
+"Third-Party Licences" = "Licencias de terceros";
+"GNU AGPL 3.0 Licence" = "Licencia GNU AGPL 3.0";
+
+/* Transcript file */
+"Me" = "Yo";
+"Other Person" = "Otra persona";
+
+/* Download */
+"Model download" = "Descarga de modelos";
+"Download" = "Descargar";
+"Download Models" = "Descargar modelos";
+"%@ GB, once: the translation, GigaAM v4 for speech recognition, Nemotron 3 to tell voices apart" = "%@ GB, una sola vez: la traducción, GigaAM v4 para reconocer el habla y Nemotron 3 para distinguir las voces";
+"%@ GB left" = "Quedan %@ GB";
+"Downloading Models" = "Descargando modelos";
+"%@ of %@ GB, about %lld min left" = "%@ de %@ GB, quedan unos %lld min";
+"%@ of %@ GB" = "%@ de %@ GB";
+"Pause" = "Pausar";
+"Not enough space: %@ GB needed, %@ GB free." = "No hay espacio suficiente: se necesitan %@ GB y hay %@ GB libres.";
+"The model server returned error %lld. Try again later." = "El servidor de los modelos devolvió el error %lld. Inténtalo más tarde.";
+"The file was damaged during the download and deleted. Click Try Again to download it anew." = "El archivo se dañó durante la descarga y se eliminó. Haz clic en «Reintentar» para volver a descargarlo.";
+"No connection. Downloaded data is kept, and the download goes on by itself." = "Sin conexión. Lo descargado se conserva y la descarga continuará sola.";
+"Download failed. %@" = "La descarga falló. %@";
+
+/* Terms */
+"In the list: %lld" = "En la lista: %lld";
+"In the list: %lld, for example Redis and GitHub" = "En la lista: %lld, por ejemplo, Redis y GitHub";
+"Edit…" = "Editar…";
+"Edit the words kept in English" = "Editar las palabras que se dejan en inglés";
+"Keep in English" = "Dejar en inglés";
+"One per line, or separated by commas. The list does not help Titron hear the words." = "Una por línea o separadas por comas. La lista no ayuda a Titron a oír las palabras.";
+"Can’t be terms: %@" = "No pueden ser términos: %@";
+"Restore Built-In Terms" = "Restaurar términos integrados";
+"Save" = "Guardar";
+"A term has 3 to 40 characters and up to 5 words: letters, digits and . + # / & - _" = "Un término tiene de 3 a 40 caracteres y hasta 5 palabras: letras, cifras y . + # / & - _";

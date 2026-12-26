@@ -1,0 +1,139 @@
+/* The keys are the English texts from the code. scripts/check_strings.sh finds missing and unused ones. */
+
+/* Status */
+"Checking files" = "Verificando arquivos";
+"Translation is off" = "A tradução está desativada";
+"Starting translation" = "Iniciando a tradução";
+"Translation is on" = "A tradução está ativada";
+"Can’t connect to the sound of the Mac" = "Não foi possível acessar o som do Mac";
+"Can’t start the translation" = "Não foi possível iniciar a tradução";
+
+/* Menu */
+"Download Models…" = "Baixar Modelos…";
+"Downloading Models…" = "Baixando Modelos…";
+"Checking Files…" = "Verificando Arquivos…";
+"Download Interrupted…" = "Download Interrompido…";
+"Titron can’t hear the apps" = "O Titron não ouve os apps";
+"Your words are not saved" = "Suas palavras não estão sendo salvas";
+"The microphone does not work" = "O microfone não funciona";
+"The transcript is not saved" = "A transcrição não está sendo salva";
+"Can’t write the file. Open the folder" = "Não foi possível salvar o arquivo. Abrir a pasta";
+"Sound from Apps" = "Som dos Apps";
+"Allow Audio Recording" = "Permitir Gravação de Áudio";
+"Allow Microphone" = "Permitir Acesso ao Microfone";
+"Turn Off Translation" = "Desativar Tradução";
+"Turn On Translation" = "Ativar Tradução";
+"Subtitles" = "Legendas";
+"Bar" = "Barra";
+"Column" = "Coluna";
+"Show as Bar" = "Mostrar como Barra";
+"Show as Column" = "Mostrar como Coluna";
+"Text Size" = "Tamanho do Texto";
+"Small" = "Pequeno";
+"Medium" = "Médio";
+"Large" = "Grande";
+"English Text" = "Texto em Inglês";
+"Update to %@…" = "Atualizar para a Versão %@…";
+"Settings…" = "Ajustes…";
+"Quit Titron" = "Encerrar Titron";
+
+/* Subtitle window */
+"Titron Subtitles" = "Legendas do Titron";
+"Waiting for English speech" = "Aguardando alguém falar em inglês";
+"If something is playing, allow audio recording." = "Se algo estiver tocando, permita a gravação de áudio.";
+"If something is playing, allow audio recording or tick the app in Sound from Apps." = "Se algo estiver tocando, permita a gravação de áudio ou marque o app em “Som dos Apps”.";
+"If trying again doesn’t help, turn on Titron under System Audio Recording Only." = "Se tentar novamente não resolver, ative o Titron em “Apenas Gravação do Áudio do Sistema”.";
+"If trying again doesn’t help, choose the other translation." = "Se tentar novamente não resolver, escolha a outra opção de tradução.";
+"Your voice is not translated" = "Sua voz não é traduzida";
+"Try Again" = "Tentar Novamente";
+
+/* Settings */
+"Titron Settings" = "Ajustes do Titron";
+"Titron translates English speech into subtitles" = "O Titron traduz a fala em inglês e a mostra em legendas";
+"The sound is never sent anywhere." = "O som nunca é enviado a lugar nenhum.";
+"After the download macOS asks for permission to record audio. Allow it, and the translation starts. The Titron icon %@ will be in the menu bar, not in the Dock." = "Depois do download, o macOS pedirá permissão para gravar áudio. Permita, e a tradução começará. O ícone do Titron %@ ficará na barra de menus, não no Dock.";
+"Audio is processed on this Mac and is never sent anywhere." = "O áudio é processado neste Mac e nunca é enviado a lugar nenhum.";
+"Translation" = "Tradução";
+"Translation Language" = "Idioma da Tradução";
+"More Accurate" = "Mais Precisa";
+"Lighter" = "Mais Leve";
+"5.9 GB of RAM" = "5,9 GB de RAM";
+"3.8 GB of RAM, half the energy, more mistakes" = "3,8 GB de RAM, metade da energia, mais erros";
+"%@, recommended for this Mac" = "%@, opção recomendada para este Mac";
+"Downloaded %@ of %@ GB" = "Baixados %@ de %@ GB";
+"Downloading, %@ of %@ GB, about %lld min left. The translation switches by itself." = "Baixando: %@ de %@ GB, faltam cerca de %lld min. O Titron trocará de tradução ao terminar.";
+"Downloading, %@ of %@ GB. The translation switches by itself." = "Baixando: %@ de %@ GB. O Titron trocará de tradução ao terminar.";
+"Download %@ GB" = "Baixar %@ GB";
+"Continue" = "Continuar";
+"Delete…" = "Apagar…";
+"Delete the “%@” model" = "Apagar o modelo “%@”";
+"Delete the “%@” model?" = "Apagar o modelo “%@”?";
+"This frees %@ GB. You can download the model again." = "Isso libera %@ GB. Você pode baixar o modelo novamente.";
+"Delete" = "Apagar";
+"Cancel" = "Cancelar";
+"Transcripts" = "Transcrições";
+"Open Transcripts Folder" = "Abrir Pasta de Transcrições";
+"⌃⌘M is taken by another app" = "Outro app já usa ⌃⌘M";
+"Save Transcripts" = "Salvar Transcrições";
+"Voice %lld" = "Voz %lld";
+"Save to File" = "Salvar em Arquivo";
+"To the %@ folder. Each voice gets its own colour in the subtitles." = "Na pasta %@. Cada voz terá sua própria cor nas legendas.";
+"Include Your Words" = "Incluir Suas Palavras";
+"Uses the microphone, even when you’re muted in the call" = "Usa o microfone, mesmo com você silenciado na chamada";
+"No microphone access" = "Sem acesso ao microfone";
+
+/* About Titron */
+"About Titron" = "Sobre o Titron";
+"Translated subtitles for English speech" = "Legendas traduzidas da fala em inglês";
+"Version %@" = "Versão %@";
+"Checking for updates…" = "Buscando atualizações…";
+"Titron is up to date" = "O Titron está atualizado";
+"Update to %@" = "Atualizar para a Versão %@";
+"Update download" = "Download da atualização";
+"Downloading, %lld%%" = "Baixando: %lld%%";
+"Preparing the update…" = "Preparando a atualização…";
+"Restart Titron" = "Reiniciar o Titron";
+"Restarting…" = "Reiniciando…";
+"To update, move Titron to the Applications folder and open it from there" = "Para atualizar, mova o Titron para a pasta Aplicativos e abra-o de lá";
+"Couldn’t check for updates" = "Não foi possível buscar atualizações";
+"Couldn’t update Titron" = "Não foi possível atualizar o Titron";
+"What’s New" = "Novidades";
+"What’s New in %@" = "Novidades da Versão %@";
+"Source Code" = "Código-fonte";
+"Report a Problem" = "Relatar um Problema";
+"Privacy" = "Privacidade";
+"README.md#privacy" = "README.pt-BR.md#privacidade";
+"Third-Party Licences" = "Licenças de Terceiros";
+"GNU AGPL 3.0 Licence" = "Licença GNU AGPL 3.0";
+
+/* Transcript file */
+"Me" = "Eu";
+"Other Person" = "Outra pessoa";
+
+/* Download */
+"Model download" = "Download dos modelos";
+"Download" = "Baixar";
+"Download Models" = "Baixar Modelos";
+"%@ GB, once: the translation, GigaAM v4 for speech recognition, Nemotron 3 to tell voices apart" = "%@ GB, uma única vez: a tradução, o GigaAM v4 para reconhecer a fala e o Nemotron 3 para distinguir as vozes";
+"%@ GB left" = "Faltam %@ GB";
+"Downloading Models" = "Baixando Modelos";
+"%@ of %@ GB, about %lld min left" = "%@ de %@ GB, faltam cerca de %lld min";
+"%@ of %@ GB" = "%@ de %@ GB";
+"Pause" = "Pausar";
+"Not enough space: %@ GB needed, %@ GB free." = "Espaço insuficiente: são necessários %@ GB e há %@ GB livres.";
+"The model server returned error %lld. Try again later." = "O servidor dos modelos retornou o erro %lld. Tente mais tarde.";
+"The file was damaged during the download and deleted. Click Try Again to download it anew." = "O arquivo foi danificado durante o download e apagado. Clique em “Tentar Novamente” para baixá-lo outra vez.";
+"No connection. Downloaded data is kept, and the download goes on by itself." = "Sem conexão. O que já foi baixado está salvo, e o download continuará sozinho.";
+"Download failed. %@" = "O download falhou. %@";
+
+/* Terms */
+"In the list: %lld" = "Na lista: %lld";
+"In the list: %lld, for example Redis and GitHub" = "Na lista: %lld, por exemplo, Redis e GitHub";
+"Edit…" = "Editar…";
+"Edit the words kept in English" = "Editar as palavras mantidas em inglês";
+"Keep in English" = "Manter em Inglês";
+"One per line, or separated by commas. The list does not help Titron hear the words." = "Uma por linha ou separadas por vírgulas. A lista não ajuda o Titron a ouvir as palavras.";
+"Can’t be terms: %@" = "Não podem ser termos: %@";
+"Restore Built-In Terms" = "Restaurar Termos Integrados";
+"Save" = "Salvar";
+"A term has 3 to 40 characters and up to 5 words: letters, digits and . + # / & - _" = "Um termo tem de 3 a 40 caracteres e até 5 palavras: letras, números e . + # / & - _";

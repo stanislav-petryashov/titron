@@ -1,0 +1,2 @@
+"NSAudioCaptureUsageDescription" = "O Titron precisa do som do Mac para as legendas. Ele fica na memória e não é gravado.";
+"NSMicrophoneUsageDescription" = "O Titron precisa do microfone para salvar o que você diz nas chamadas. Só texto é salvo no disco.";

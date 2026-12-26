@@ -28,7 +28,7 @@ if [ "$made" != "$(cat "$package/.build/$product.made" 2>/dev/null)" ]; then
 <key>CFBundleVersion</key><string>$version</string>
 <key>CFBundleName</key><string>$product</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
-<key>CFBundleLocalizations</key><array><string>en</string><string>ru</string></array>
+<key>CFBundleLocalizations</key><array><string>en</string><string>ru</string><string>es</string><string>pt-BR</string></array>
 <key>CFBundleIconFile</key><string>Titron</string>
 <key>CFBundleExecutable</key><string>$product</string>
 <key>CFBundlePackageType</key><string>APPL</string>
