@@ -48,10 +48,12 @@ public struct ModelFile: Sendable {
         }
         try file.seek(toOffset: 0)
         var hash = SHA256()
-        while let data = try file.read(upToCount: 8 << 20), !data.isEmpty {
-            try Task.checkCancellation()
+        // Without the pool every part that was read stays in memory until the end: 5 GB for the translator.
+        while try autoreleasepool(invoking: {
+            guard let data = try file.read(upToCount: 8 << 20), !data.isEmpty else { return false }
             hash.update(data: data)
-        }
+            return true
+        }) { try Task.checkCancellation() }
         guard hash.finalize().map({ String(format: "%02x", $0) }).joined() == sha256 else {
             try files.removeItem(at: partial)
             throw Failure.damaged(path)

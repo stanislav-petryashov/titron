@@ -1,7 +1,6 @@
 import AudioCapture
 import AVFoundation
 import TitronCore
-import SpeechAudioCpp
 
 /// What the user says: never on the screen, only in the file, and only while another program, such as a call, uses the microphone.
 /// Opened by Titron alone, the microphone would make the sound of AirPods worse and hear people around during a film.
@@ -19,7 +18,7 @@ import SpeechAudioCpp
     func askForAccess() async { isDenied = !(await AVCaptureDevice.requestAccess(for: .audio)) }
 
     /// Ends when its task is cancelled and the last words are saved.
-    func listen(beside speech: AudioCppSession, while isWanted: () -> Bool, save: @escaping @MainActor (Phrase) async -> Void) async {
+    func listen(beside speech: any Recogniser, while isWanted: () -> Bool, save: @escaping @MainActor (Phrase) async -> Void) async {
         let pid = pid_t(UserDefaults.standard.integer(forKey: "mypid"))
         var device: AudioObjectID?, source: CaptureSource?, work: Task<Void, Never>?
         while !Task.isCancelled {
@@ -45,9 +44,9 @@ import SpeechAudioCpp
         await work?.value
     }
 
-    private func hear(_ source: CaptureSource, beside speech: AudioCppSession, _ save: @escaping @MainActor (Phrase) async -> Void) async {
+    private func hear(_ source: CaptureSource, beside speech: any Recogniser, _ save: @escaping @MainActor (Phrase) async -> Void) async {
         do {
-            let mine = try await AudioCppSession.load(beside: speech), pipeline = Pipeline(source: source, speech: mine, translator: NoTranslator())
+            let mine = try await speech.another(), pipeline = Pipeline(source: source, speech: mine, translator: NoTranslator())
             let saved = Task { for await phrase in pipeline.phrases where phrase.stage == .translated { hasFailed = false; await save(phrase) } }
             do { try await pipeline.run() } catch { fail() }
             await saved.value

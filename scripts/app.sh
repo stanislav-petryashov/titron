@@ -43,5 +43,16 @@ if [ "$made" != "$(cat "$package/.build/$product.made" 2>/dev/null)" ]; then
 <key>NSMicrophoneUsageDescription</key><string>Titron needs the microphone to save your words in calls. Only text goes to the disk.</string>
 </dict></plist>
 P
-    codesign --force --deep --keychain "$keychain" --sign "$identity" "$app"; echo "$made" > "$package/.build/$product.made"
+    # The hardened runtime keeps the code of other programs out of Titron, which hears the Mac and the microphone.
+    # Without a Developer ID our certificate has no team, so macOS would refuse our own frameworks too: hence the second entitlement.
+    cat > "$package/.build/entitlements.plist" <<P
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>com.apple.security.device.audio-input</key><true/>
+<key>com.apple.security.cs.disable-library-validation</key><true/>
+</dict></plist>
+P
+    sign() { codesign --force --options runtime --keychain "$keychain" --sign "$identity" "$@"; }
+    sign --deep "$app"; sign --entitlements "$package/.build/entitlements.plist" "$app"; echo "$made" > "$package/.build/$product.made"
 fi

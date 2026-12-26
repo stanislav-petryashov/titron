@@ -10,4 +10,6 @@ Status: accepted, 24.12.2026
 
 **Consequences.** Without a paid Developer ID users will see a Gatekeeper warning. A decision is needed by stage 10. Closed derived versions are forbidden. The models keep their licences; check the Yandex-8B terms before the release.
 
-**State on 26.12.2026.** The versions up to 0.3.0 are released without a Developer ID and without the hardened runtime, both are open questions. Titron does not type text into other apps.
+**State on 26.12.2026.** The versions up to 0.4.0 are released without a Developer ID and without the hardened runtime, both are open questions. Titron does not type text into other apps.
+
+**Changed on 27.12.2026 by the user.** The versions after 0.4.0 have the hardened runtime, so other programs cannot put their code into Titron, which hears the Mac and the microphone. Two entitlements: `audio-input` for the microphone, and `disable-library-validation`, because a certificate without a Developer ID has no team and macOS would refuse the app's own frameworks. With a Developer ID the second one goes away.

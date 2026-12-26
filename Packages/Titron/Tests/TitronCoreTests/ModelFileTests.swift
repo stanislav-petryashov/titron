@@ -83,3 +83,16 @@ private final class FlakyServer: URLProtocol, @unchecked Sendable {
     await #expect(throws: CancellationError.self) { try await work.value }
     #expect(FileManager.default.fileExists(atPath: partial.path))
 }
+
+@Test func theCheckOfALargeFileTakesLittleMemory() async throws {
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString), partial = folder.appending(path: "weights.bin.part"), size = 1_000_000_000
+    defer { try? FileManager.default.removeItem(at: folder) }
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    FileManager.default.createFile(atPath: partial.path, contents: nil)
+    let handle = try FileHandle(forWritingTo: partial)
+    try handle.truncate(atOffset: UInt64(size))  // Takes no place on the disk.
+    try handle.close()
+    let before = Usage.now.peak
+    await #expect(throws: ModelFile.Failure.self) { try await ModelFile(in: URL(string: "https://example.com")!, path: "weights.bin", size: size, sha256: "").download(to: folder) }
+    #expect(Usage.now.peak - before < 0.3)
+}

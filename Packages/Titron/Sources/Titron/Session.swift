@@ -4,7 +4,6 @@ import CoreAudio
 import TitronCore
 import OSLog
 import SpeechAudioCpp
-import TranslationLlama
 
 @MainActor @Observable final class Session {
     enum State: Equatable { case stopped, loading, running, noAccess, failed }
@@ -111,10 +110,11 @@ import TranslationLlama
     private(set) var loudness = 0.0
 
     private var lastChange = ContinuousClock.now
-    private var source: CaptureSource?
+    private var source: (any MacSound)?
     private let transcript: Transcript
-    private typealias Engines = (speech: AudioCppSession, translator: LlamaTranslator, model: Model)
-    private var engines: Engines?
+    private typealias Loaded = (speech: any Recogniser, translator: any LiveTranslator, model: Model)
+    private var engines: Loaded?
+    private let makes: Engines
     /// The engines are broken or have the wrong translator, so the next start loads new ones.
     private var isOutdated = false
     /// New ones have just failed too.
@@ -132,7 +132,8 @@ import TranslationLlama
     private var lastRepair = ContinuousClock.now - .seconds(3600)
     private var report: () async -> String = { "" }
 
-    init(models: ModelDownload = ModelDownload(), preferred: [String] = Locale.preferredLanguages) {
+    init(models: ModelDownload = ModelDownload(), preferred: [String] = Locale.preferredLanguages, engines makes: Engines = Engines()) {
+        self.makes = makes
         // Titron 0.2.0 kept the choice of a translator whose download was paused.
         self.models = if !models.wasRunning, let usable = models.usable, usable != models.translator { models.choosing(usable) } else { models }
         // Before 0.4.0 there was only Russian, so whoever has the models keeps it.
@@ -357,7 +358,7 @@ import TranslationLlama
         try Task.checkCancellation()
         guard isWanted else { return }  // Turned off while the models were loaded.
         let pid = pid_t(UserDefaults.standard.integer(forKey: "pid"))
-        let source = CaptureSource(pid > 0 ? .process(pid) : .allBut(bundleIDs: leftOut), muted: UserDefaults.standard.bool(forKey: "muted"))
+        let source = makes.sound(pid > 0 ? .process(pid) : .allBut(bundleIDs: leftOut), UserDefaults.standard.bool(forKey: "muted"))
         self.source = source
         let (sound, copy) = AsyncStream.makeStream(of: AudioChunk.self, bufferingPolicy: .bufferingNewest(600))
         let pipeline = Pipeline(source: source, speech: engines.speech, translator: engines.translator, copy: copy), before = Usage.now, began = ContinuousClock.now
@@ -485,11 +486,11 @@ import TranslationLlama
         if phrases.count > 16 { phrases.removeFirst() }  // About two minutes to scroll back to.
     }
 
-    private func load() async throws -> Engines {
+    private func load() async throws -> Loaded {
         // While the chosen translator is downloaded, the old one works.
-        let model = models.usable ?? models.translator, speech = try await AudioCppSession.load(models.file(.gigaAM))
+        let model = models.usable ?? models.translator, speech = try await makes.speech(models.file(.gigaAM))
         do {
-            let translator = try await LlamaTranslator.load(models.file(model))
+            let translator = try await makes.translator(models.file(model))
             return (speech, translator, model)
         } catch {
             await speech.close()

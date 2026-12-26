@@ -134,7 +134,7 @@ Directories are created at the stage where their code appears.
 
 The audio source, speech recognition and translation have protocols: tests and measurements need stubs and recordings instead of live sound.
 
-Code: `TitronCore/Audio.swift` (`AudioSource`, `AudioChunk`), `TitronCore/Engines.swift` (`SpeechSession`, `Translator`), `TitronCore/Pipeline.swift` (`Phrase`, `Pipeline`).
+Code: `TitronCore/Audio.swift` (`AudioSource`, `AudioChunk`), `TitronCore/Engines.swift` (`SpeechSession`, `Translator`), `TitronCore/Pipeline.swift` (`Phrase`, `Pipeline`). `Session` takes the models and the sound from `Titron/Engines.swift`, and its tests give it their own.
 
 ## Concurrency
 
