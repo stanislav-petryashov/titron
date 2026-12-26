@@ -18,6 +18,11 @@ import SwiftUI
             .windowResizability(.contentSize)
             .restorationBehavior(.disabled)
             .defaultLaunchBehavior(session.models.usable != nil ? .suppressed : .presented)  // The first run starts with the download.
+        Window("About Titron", id: "about") { AboutView(updates: session.updates) }
+            .windowStyle(.hiddenTitleBar)
+            .windowResizability(.contentSize)
+            .restorationBehavior(.disabled)
+            .defaultLaunchBehavior(.suppressed)
     }
 }
 
@@ -122,6 +127,7 @@ func menuImage(_ draw: @escaping () -> Void) -> NSImage {
 
 extension OpenWindowAction {
     @MainActor func settings() { self(id: "settings"); NSApp.activate() }
+    @MainActor func about() { self(id: "about"); NSApp.activate() }
 }
 
 /// The menu of the menu bar icon and of a right click on the subtitles.
@@ -132,10 +138,16 @@ struct MenuContent: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        if let version = session.updates.found {
-            Button("Update to \(version)…", action: session.updates.check)
-            Divider()
-        }
+        Button("About Titron") { openWindow.about(); session.updates.look() }
+        Divider()
+        // Icons for the whole group or for none of it: the rule of Apple for menus. macOS 27 hides them without the style.
+        Group {
+            Button("Settings…", systemImage: "gear", action: openWindow.settings).keyboardShortcut(",")
+            if let version = session.updates.found {
+                Button("Update to \(version)…", systemImage: "arrow.down.circle") { openWindow.about(); session.updates.install() }
+            }
+        }.labelStyle(.titleAndIcon)
+        Divider()
         let menu = session.menu
         ForEach(menu.problems, id: \.title) { item($0) }
         if let line = menu.translation { item(line).keyboardShortcut(hotKey) }
@@ -160,7 +172,6 @@ struct MenuContent: View {
         Toggle("Save Transcripts", isOn: $session.savesText)
         if session.hasTexts { Button("Open Transcripts Folder", action: session.openTexts) }
         Divider()
-        Button("Settings…", action: openWindow.settings).keyboardShortcut(",")
         Button("Quit Titron") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 

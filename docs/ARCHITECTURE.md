@@ -90,7 +90,7 @@ The thirteen areas from the assignment are split across four SwiftPM targets and
 | `AudioCapture` | Audio Capture, Audio Processing, silence skipping | `TitronCore`, Core Audio, AVFoundation |
 | `SpeechAudioCpp` | Speech Recognition | `TitronCore`, XCFramework audio.cpp |
 | `TranslationLlama` | Translation (engine) | `TitronCore`, XCFramework llama.cpp |
-| `Titron` | the app: subtitle window, menu, settings window, first launch ([DESIGN.md](DESIGN.md)). Run with `scripts/run.sh Titron` | everything above, Sparkle |
+| `Titron` | the app: subtitle window, menu, settings window, About Titron, first launch ([DESIGN.md](DESIGN.md)). Run with `scripts/run.sh Titron` | everything above, Sparkle |
 | `titron-bench` | capture checks | `AudioCapture` |
 | `titron-models` | measurements: the same `Pipeline` on recordings | engines |
 
@@ -194,7 +194,7 @@ There are four models: GigaAM, the E4B translator, the lighter E2B and the voice
 
 ## Updates of the app
 
-`Updates` wraps Sparkle ([ADR 10](adr/0010-sparkle-updates.md)). `scripts/app.sh` writes the address of the feed and the public key into Info.plist, `scripts/appcast.sh` makes the DMG and the signed feed of a release. Titron looks for a version once a day, always: `Updates` turns the check on at the start, because the answer "Don't Check" given to 0.2.0 is stored and wins over Info.plist. The number of the found version is kept in `UserDefaults` until it is skipped, installed or gone from the feed; a check without a network does not forget it. The updater is not started in a measurement (`-seconds`).
+`Updates` wraps Sparkle ([ADR 10](adr/0010-sparkle-updates.md)) and is its user driver: Sparkle reports each step to it, and `AboutView` shows the state. A found version is always answered with "later", and the click on "Update to…" asks Sparkle again: a question left open would stop the daily checks. `scripts/app.sh` writes the address of the feed and the public key into Info.plist, `scripts/appcast.sh` makes the DMG and the signed feed of a release. Titron looks for a version once a day, always: `Updates` turns the check on at the start, because the answer "Don't Check" given to 0.2.0 is stored and wins over Info.plist. The number of the found version is kept in `UserDefaults` until it is installed or gone from the feed; a check without a network does not forget it. The updater is not started in a measurement (`-seconds`).
 
 ## Failures
 

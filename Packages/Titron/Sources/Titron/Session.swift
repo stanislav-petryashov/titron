@@ -269,9 +269,9 @@ import TranslationLlama
         if let usable = models.usable, usable != models.translator { models = models.choosing(usable) }
     }
 
-    /// Not the last one that works, and not one still in memory.
+    /// Not the last one that works, and not one in memory or on its way there.
     func canDelete(_ model: Model) -> Bool {
-        models.usable != nil && model.isTranslator && model != models.usable && model != engines?.model && models.size(model) > 0
+        models.usable != nil && model.isTranslator && model != models.usable && model != engines?.model && state != .loading && models.size(model) > 0
     }
 
     func delete(_ model: Model) {

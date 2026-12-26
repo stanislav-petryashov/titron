@@ -100,7 +100,7 @@ can we fix them today.
 
 Titron has no icon in the Dock, look for it in the menu bar.
 
-Titron looks for new versions once a day and shows **Update to…** at the top of the menu when there is one. It installs nothing without your click. Version 0.1.0 cannot do this, replace it by hand.
+Titron looks for new versions once a day and shows **Update to…** in its menu when there is one. Downloading starts only after your click, and the progress is in the window **About Titron**. Version 0.1.0 cannot do this, replace it by hand.
 
 To check the download, compare the output of `shasum -a 256 Titron-*.dmg` with the number in the release notes.
 

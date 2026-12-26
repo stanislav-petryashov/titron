@@ -14,7 +14,7 @@ if [ "$made" != "$(cat "$package/.build/$product.made" 2>/dev/null)" ]; then
     rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
     cp "$built/$product" "$app/Contents/MacOS/"
     if [ "$product" = Titron ]; then
-        cp -R "$built/llama.framework" "$built/audiocpp.framework" "$built/Sparkle.framework" "$app/Contents/Frameworks/"; cp -R "$package"/Localization/*.lproj "$package/Resources/Titron.icns" "$package/Resources/ThirdPartyLicenses.txt" "$root/LICENSE" "$app/Contents/Resources/"
+        cp -R "$built/llama.framework" "$built/audiocpp.framework" "$built/Sparkle.framework" "$app/Contents/Frameworks/"; cp -R "$package"/Localization/*.lproj "$package/Resources/Titron.icns" "$package/Resources/ThirdPartyLicenses.txt" "$app/Contents/Resources/"; cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
         llama="$app/Contents/Frameworks/llama.framework/Versions/Current/llama"; lipo -thin arm64 "$llama" -output "$llama"  # audio.cpp is only for Apple silicon.
         rm -r "$app"/Contents/Frameworks/Sparkle.framework/{,Versions/B/}XPCServices  # Only for apps in the sandbox.
         install_name_tool -add_rpath @executable_path/../Frameworks "$app/Contents/MacOS/$product"

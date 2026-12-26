@@ -14,8 +14,6 @@ import SwiftUI
     private let root: URL
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let freeSpace: (@MainActor () -> Int)?
-    /// The one that is downloaded now or next; when all are complete, the last one.
-    private(set) var current = Model.gigaAM
     /// The choice of the user. It differs from `usable` only while the other translator is downloaded or its download has failed.
     let translator: Model
     /// Until all wanted models are on disk, nil while the speed is not known.
@@ -74,7 +72,7 @@ import SwiftUI
     func size(_ model: Model) -> Int { sizes[model] ?? 0 }
     var bytes: Int { wanted.map(size).reduce(0, +) }
     var total: Int { wanted.map(\.size).reduce(0, +) }
-    var hasTranslator: Bool { [Model.translatorE4B, .translatorE2B].contains { size($0) == $0.size } }
+    var hasTranslator: Bool { [Model.translatorE4B, .translatorE2B].contains(where: has) }
 
     func start() {
         guard task == nil else { return }
@@ -136,7 +134,6 @@ import SwiftUI
     private func advance(_ model: Model, _ have: Int) {
         guard state == .running else { return }
         sizes[model] = max(size(model), have)  // The reports may arrive out of order.
-        findCurrent()
         minutesLeft = pace.secondsLeft(of: total, have: bytes, at: .now).map { Int(($0 / 60).rounded(.up)) }
         if bytes == total { state = .verifying }
     }
@@ -145,10 +142,7 @@ import SwiftUI
         for model in Model.allCases { sizes[model] = model.size(in: root) }
         // A file gets its real name only after its checksum matched.
         usable = has(.gigaAM) ? [translator, .translatorE4B, .translatorE2B].first(where: has) : nil
-        findCurrent()
     }
-
-    private func findCurrent() { current = wanted.first { size($0) < $0.size } ?? current }
 
     private var spaceOnDisk: Int {
         Int((try? root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage) ?? 0)

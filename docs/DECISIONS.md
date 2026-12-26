@@ -37,7 +37,8 @@
 | 25.12.2026 | A file for each call, with the names of the people in the name of the file |
 | 25.12.2026 | Voices are told apart only while transcripts are saved, without a setting of its own |
 | 26.12.2026 | Titron updates itself through Sparkle, new models come with a new version of the app ([ADR 10](adr/0010-sparkle-updates.md)) |
-| 26.12.2026 | Review of the whole interface for 0.3.0 ([design](superpowers/specs/2026-12-26-interface-review-design.md)). It cancels the bold terms of 24.12, the crossed-out microphone of 25.12 and the question about updates: Titron always looks for new versions. "Update to…" is the first item of the menu |
+| 26.12.2026 | Review of the whole interface for 0.3.0 ([design](superpowers/specs/2026-12-26-interface-review-design.md)). It cancels the bold terms of 24.12, the crossed-out microphone of 25.12 and the question about updates: Titron always looks for new versions |
+| 26.12.2026 | A window About Titron with the author, the links and the whole update inside, as in Chrome. In the menu it is the first item, "Settings…" with a gear is the second, "Update to…" the third. The words "no warranty" are not in it: an author is not bound by their own licence, and its text has them |
 | 26.12.2026 | Saving turned on in the middle of a conversation also saves the phrases that are still in the window. The names of the files stay as they are |
 | 26.12.2026 | No versions for tablets and phones now |
 

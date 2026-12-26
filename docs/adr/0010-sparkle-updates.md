@@ -17,3 +17,5 @@ Status: accepted by the user, 26.12.2026.
 - A second kind of network request: the check for updates, once a day.
 
 **Changed on 26.12.2026 by the user.** At first Sparkle asked at the second launch whether to look for updates. Now Titron always looks for them, without a question and without a switch. It still downloads and installs only after a click.
+
+**Changed on 26.12.2026 by the user.** The update is shown in the window About Titron instead of the standard windows of Sparkle ([DESIGN.md](../DESIGN.md#about-titron)). Sparkle still downloads, checks and installs it. A version can no longer be skipped.

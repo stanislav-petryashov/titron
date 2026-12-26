@@ -28,7 +28,7 @@ The rules of [AGENTS.md](../../../AGENTS.md). The controls are the system ones, 
 
 ### Menu
 
-Order: "Update to 0.3.0…" with a separator under it (moved to the top by the user on 26.12.2026), problem lines, the translation, a separator, "Sound from Apps" and "Subtitles", a separator, "Save Transcripts" and "Open Transcripts Folder", a separator, "Settings…", "Quit Titron". The last two are one group.
+Order: "About Titron", a separator, "Settings…" with a gear and "Update to 0.4.0…", a separator (all three moved to the top by the user on 26.12.2026), problem lines, the translation, a separator, "Sound from Apps" and "Subtitles", a separator, "Save Transcripts" and "Open Transcripts Folder", a separator, "Quit Titron".
 
 - "Saving transcript" and "Saving transcript and your words" go: the tick says it. The label of the menu bar icon for VoiceOver keeps the state and the problem, without the two lines about saving.
 - A problem is one item: the action, and under it the reason as a second `Text`, as the status line does now.
@@ -134,7 +134,7 @@ When the translator and the speech recognition are on the disk, the translation 
 - "Include Your Words" with the caption as now. The interface says "your" everywhere, the label "Me" in the file stays.
 - "No microphone access" with its button stays. The row "Folder" goes: the menu opens it.
 
-**Updates**, one row without a header: "Version 0.2.0" with "Check Now", or with "Update to 0.3.0…" while a newer version is known. The switch goes.
+**Updates** are not in the settings: the user moved the version and the update to the window About Titron on 26.12.2026, see [DESIGN.md](../../DESIGN.md#about-titron). The switch goes.
 
 ### Updates
 
@@ -144,7 +144,7 @@ When the translator and the speech recognition are on the disk, the translation 
 - Both README, [ADR 10](../../adr/0010-sparkle-updates.md) and DESIGN.md promise a check "only after the user agrees". This becomes: once a day Titron asks GitHub for new versions, and this cannot be turned off. The notes of the release say it too.
 - `Updates` keeps the number of the found version instead of `isAvailable`, also in `UserDefaults`, so the item is there after a restart, before the next check.
 - It is forgotten when the user skips the version, when a check finds nothing, and when the running version is the same or newer. A check that failed, for example without a network, does not forget it. Versions are compared by the comparator of Sparkle. `updaterDidNotFindUpdate` forgets it only with the error code "no update" (`SUNoUpdateError`): it was not checked whether Sparkle calls it after a lost connection.
-- The menu item and the button open the same window of Sparkle. No window, notification or mark on the icon appears by itself.
+- The menu item opens the window About Titron, where the whole update goes on. No window, notification or mark on the icon appears by itself.
 
 ## Part 3. Saving turned on in the middle of a conversation
 

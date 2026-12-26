@@ -81,9 +81,29 @@
 "Uses the microphone, even when you’re muted in the call" = "Через микрофон, даже если в созвоне он выключен";
 "No microphone access" = "Нет доступа к микрофону";
 
-/* Updates */
+/* About Titron */
+"About Titron" = "О приложении Titron";
+"Russian subtitles for English speech" = "Русские субтитры к английской речи";
 "Version %@" = "Версия %@";
-"Check Now" = "Проверить";
+"Checking for updates…" = "Проверяем обновления…";
+"Titron is up to date" = "Установлена последняя версия";
+"Update to %@" = "Обновить до %@";
+"Update download" = "Загрузка обновления";
+"Downloading, %lld%%" = "Скачиваем, %lld%%";
+"Preparing the update…" = "Готовим обновление…";
+"Restart Titron" = "Перезапустить Titron";
+"Restarting…" = "Перезапускаем…";
+"To update, move Titron to the Applications folder and open it from there" = "Чтобы обновить Titron, перенесите его в папку «Программы» и откройте оттуда";
+"Couldn’t check for updates" = "Не удалось проверить обновления";
+"Couldn’t update Titron" = "Не удалось обновить Titron";
+"What’s New" = "Что нового";
+"What’s New in %@" = "Что нового в %@";
+"Source Code" = "Исходный код";
+"Report a Problem" = "Сообщить о проблеме";
+"Privacy" = "Конфиденциальность";
+"README.md#privacy" = "README.ru.md#конфиденциальность";
+"Third-Party Licences" = "Лицензии библиотек";
+"GNU AGPL 3.0 Licence" = "Лицензия GNU AGPL 3.0";
 
 /* Transcript file */
 "Me" = "Я";

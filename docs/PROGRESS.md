@@ -13,7 +13,7 @@ Updated 26.12.2026. Moving to the next stage requires the user's explicit consen
 
 **Next step:** version 0.3.0 with the reviewed interface is ready on the branch `interface-review` ([design](superpowers/specs/2026-12-26-interface-review-design.md)): the number of the version, the merge and the release are for the user to decide. Then a real group call and the open questions of the release.
 
-On 26.12.2026 a copy with another bundle ID and cloned models went through the states of the menu, the window and the settings on this Mac, with synthetic speech: the first download with a pause and a refusal, the second translator, a choice during the start, the failures with their buttons, a taken hot key, a transcript that cannot be written, saving turned on in the middle of a call.
+On 26.12.2026 a copy with another bundle ID and cloned models went through the states of the menu, the window and the settings on this Mac, with synthetic speech: the first download with a pause and a refusal, the second translator, a choice during the start, the failures with their buttons, a taken hot key, a transcript that cannot be written, saving turned on in the middle of a call. The same copy updated itself from a feed on this Mac, 0.3.0 to 0.4.0: a cancelled and a cut download, a wrong signature, no connection, the restart by the button, quitting without it, also during a translation, and a check in the background that opened no window.
 
 ## Release
 
@@ -34,7 +34,7 @@ Open: Developer ID or not, the hardened runtime, texts for contributors and for 
 - **Hardware:** a Mac with 16 GB, M1–M4, macOS 26, AirPods and other outputs, a second display.
 - **Calls:** a group call in Zoom, Teams, Meet or a browser: the borders of the files, the voices together with the microphone, saving turned on in the middle of a call, people who interrupt each other, whether the others see the subtitles. Zoom and browsers may hide the microphone behind their own device, then the user's words are not saved.
 - **Failures:** a full disk, a GPU failure, a broken microphone, a lost connection during a download, a full download on a clean Mac.
-- **Updates:** a release from GitHub, the audio permission after an update, an update during a translation, the windows of Sparkle after a click on "Update to…".
+- **Updates:** a release from GitHub, the audio permission after an update, the update of a copy opened from the disk image.
 - **Interface:** see [DESIGN.md](DESIGN.md). In the voice line also more than two voices, the large text and VoiceOver.
 - **Quality:** the translation was judged by models, not by people. A sheet of 24 phrases for a person: `benchmarks/stage05/results/blind.html`.
 

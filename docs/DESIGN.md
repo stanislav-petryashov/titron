@@ -1,6 +1,6 @@
 # Interface
 
-The code: `Captions.swift`, `CaptionPanel.swift`, `TitronApp.swift` (the menu), `Settings.swift`, `ModelDownload.swift` and `Session.swift` in `Packages/Titron/Sources/Titron`. There is no Dock icon (`LSUIElement`); the font and the controls are the system ones.
+The code: `Captions.swift`, `CaptionPanel.swift`, `TitronApp.swift` (the menu), `Settings.swift`, `AboutView.swift`, `Updates.swift`, `ModelDownload.swift` and `Session.swift` in `Packages/Titron/Sources/Titron`. There is no Dock icon (`LSUIElement`); the font and the controls are the system ones.
 
 ## Why its own window
 
@@ -116,7 +116,9 @@ The menu holds what is needed during a call or a video. What is chosen once is i
 
 | Item | When | Disabled |
 |---|---|---|
-| "Update to 0.3.0…", a separator under it | a newer version was found and not skipped, also after a restart. A check in the background opens no window: it could cover a call | |
+| "About Titron", a separator under it | always | |
+| "Settings…" with a gear, ⌘, | always | |
+| "Update to 0.4.0…" with an arrow | a newer version was found, also after a restart. Opens the window About Titron and starts the download. A check in the background opens no window: it could cover a call | |
 | "Download Models…", "Downloading Models…", "Checking Files…" or "Download Interrupted…" | not everything wanted is on the disk. Opens the settings. The percentage is only there: SwiftUI makes an open menu anew with every change of what it shows | |
 | "Allow Audio Recording" | no sound or no access, see "App states" | |
 | "Allow Microphone", under it "Your words are not saved" | the user's words are saved, but there is no access to the microphone | |
@@ -127,12 +129,11 @@ The menu holds what is needed during a call or a video. What is chosen once is i
 | "Subtitles". Inside: "Bar" and "Column" with a drawing and a check mark, the text size and "English Text" | always | |
 | "Save Transcripts", a tick | always. Turned on in the middle of a conversation, it also saves the finished phrases that are still in the window ([ARCHITECTURE.md](ARCHITECTURE.md)) | |
 | "Open Transcripts Folder" | saving is on or the `~/Titron` folder exists | |
-| "Settings…" ⌘, | always | |
 | "Quit Titron" ⌘Q | always | |
 
 - **One line for a problem and its way out.** The title is the action, the reason stands under it. What goes well is not told: whether the translation is on is seen from its item. If another program has registered ⌃⌘M for itself alone, that stands under the item of the translation; if it only shares the keys, both get the press, and macOS does not tell.
 - **A system menu, not a panel.** The [HIG](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar) advises showing a menu on a click on the icon, and the same menu opens with a right click on the subtitles. That is why the subtitle layout stayed in the menu.
-- **The items have no icons**, except the apps in the list of apps and the two window layouts, where the drawing is the same as on the window itself: the [HIG since June 2026](https://developer.apple.com/design/human-interface-guidelines/menus) asks to use them rarely.
+- **The items have no icons**, except the settings with the update, as the user asked, the apps in the list of apps and the two window layouts, where the drawing is the same as on the window itself: the [HIG since June 2026](https://developer.apple.com/design/human-interface-guidelines/menus) asks to use them rarely.
 - **A tick, not a switch.** In a system menu a `Toggle` is a tick; the sliding switch exists only in windows. An unticked app stays in the list after it quits and stays unticked until the user ticks it. A new app is heard. The change is applied with a gap of 0.1 s, the subtitles stay on the screen.
 - **There is no "One App Only".** Removed 25.12.2026 by the user as a complication: two ways to say the same thing in one menu.
 - **Titron does not ask which of two sounding apps to leave out**. A notification and a paused player also count as sounding, and the second sound mostly comes in the middle of a call, when there is no time to answer. Music apps are not left out by themselves: an audiobook may play there.
@@ -167,7 +168,26 @@ When only the voices are missing, for example after an update, the row "Download
 
 **"Transcripts":** "Save to File" with the folder, "Include Your Words" (disabled without the first), a line about the unavailable microphone with a button. The menu opens the folder.
 
-**The version** with "Check Now", or "Update to 0.3.0…" while a newer one is known. Titron always looks for new versions once a day and does not ask about it. The windows of the update itself are the standard ones of Sparkle ([ADR 10](adr/0010-sparkle-updates.md)).
+## About Titron
+
+`Window("About Titron", id: "about")`, width 300 pt, without a title on the screen. From the top: the icon, the name, what the app does, the version, the update, the links, the author and the licence. Esc and ⌘W close it.
+
+**The update goes on in this window**, as in Chrome: no window of Sparkle appears. Opening the window from the menu starts a check, so there is no button for it.
+
+| State | What stands under the version |
+|---|---|
+| checking | "Checking for updates…" |
+| no newer version | "Titron is up to date" with a green check mark |
+| found | "Update to 0.4.0". Nothing is downloaded before the click |
+| downloading | a progress bar, "Downloading, 45%", "Cancel" |
+| unpacking | "Preparing the update…" |
+| downloaded | "Restart Titron". Without the click the update is installed when Titron quits |
+| the check or the update failed | "Couldn’t check for updates" or "Couldn’t update Titron", "Try Again" |
+| Titron runs from the disk image | "To update, move Titron to the Applications folder and open it from there" |
+
+This place always has one height, so the links do not jump. A closed window does not stop the download.
+
+**The links:** "What’s New", "Source Code", "Report a Problem", "Privacy", "Third-Party Licences", and the licence of Titron under the name of the author. "What’s New" and "Privacy" open the pages of the running version, because the newest ones tell of what it does not have; with a found version the first one is "What’s New in 0.4.0". Both licences are files inside the app and open without a network.
 
 ## Interface language
 

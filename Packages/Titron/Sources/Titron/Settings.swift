@@ -33,13 +33,6 @@ struct SettingsView: View {
                 }
             }
             if !isFirstLaunch { transcripts }
-            if !isFirstLaunch {
-                Section {
-                    LabeledContent("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")") {
-                        Button(action: session.updates.check) { if let version = session.updates.found { Text("Update to \(version)…") } else { Text("Check Now") } }
-                    }
-                }
-            }
         }
         .formStyle(.grouped)
         .scrollBounceBehavior(.basedOnSize)
@@ -83,6 +76,7 @@ struct SettingsView: View {
             }
             if !isFirstLaunch { buttons(model, state) }
         }
+        .accessibilityElement(children: .contain).accessibilityLabel(model.name)
     }
 
     @ViewBuilder private func buttons(_ model: Model, _ state: ModelDownload.Row) -> some View {
