@@ -77,7 +77,7 @@ Checked on 27.12.2026: Spanish of Mexico, Spain and Latin America gives `es`; Po
 **Two new localizations**, `es.lproj` and `pt-BR.lproj`: 121 texts now, plus the two questions of macOS about the sound and the microphone. macOS chooses the language of the interface itself, so it may differ from the language of the subtitles; that is right.
 
 - Spanish is one neutral text for Latin America and Spain, with "tú". Portuguese is Brazilian, with "você".
-- The names of places in macOS, such as "System Audio Recording Only", "Privacy & Security" and "Open Anyway", are taken from macOS itself in that language, not translated.
+- The names of places in macOS, such as "System Audio Recording Only", "Privacy & Security" and "Open Anyway", are taken from macOS itself in that language, not translated. Spanish has two sets of them, for Spain and for Latin America. Where they differ in a word, the interface has the form that both readers recognise, and the README gives both: "Abrir igualmente" and "Abrir de todos modos" for "Open Anyway".
 - One word for one thing in all texts, by a short list made before the translation: subtitles, transcript, term, model, voice, bar, column.
 - The labels in the transcript file ("Me", "Other Person", "Voice 1") follow the interface, as now.
 - "Privacy" in the window About Titron leads to the README in the language of the interface.
@@ -100,7 +100,7 @@ Checked on 27.12.2026: Spanish of Mexico, Spain and Latin America gives `es`; Po
 
 This is a check by a model. No native speaker has read the texts, and PROGRESS.md says so under "Not checked".
 
-**Tests** without models: the first choice for the lists of languages above, for an update with models on the disk and for a stored value; the name in the prompt; the change of the language at work, off and during the start; no mixed languages in the previous phrases and in the split parts.
+**Tests** without models: the first choice for the lists of languages above, for an update with models on the disk and for a stored value; the name in the prompt; the change of the language while the translation is off; no mixed languages in the previous phrases and in the split parts. `Session` starts the real engines, so a change at work and during the start is checked on the screen.
 
 **On the screen**, in a copy with another bundle ID and its own `UserDefaults`, `-models` and `-texts`: the first launch, the settings, the menu, the messages in the subtitle window and the window About Titron in Spanish and Portuguese; the change of the language in the middle of speech, with saving on: one file, no mixed phrase. The scripts `check_strings.sh`, `check_cyrillic.sh`, `check_quit.sh`.
 
