@@ -125,6 +125,16 @@ public enum Model: String, CaseIterable, Sendable {
 extension Model {
     public var size: Int { file.size }
 
+    /// Its own name, not translated.
+    public var product: String {
+        switch self {
+        case .translatorE4B: "Translate Gemma 4 Sub E4B"
+        case .translatorE2B: "Translate Gemma 4 Sub E2B"
+        case .gigaAM: "GigaAM v4"
+        case .voices: "Nemotron 3"
+        }
+    }
+
     /// The folder of the model among the others in `root`.
     public func folder(in root: URL) -> URL { root.appending(path: rawValue) }
 

@@ -7,7 +7,6 @@
 "Translation is on" = "Перевод включён";
 "Can’t connect to the sound of the Mac" = "Не удалось подключиться к звуку Mac";
 "Can’t start the translation" = "Не удалось запустить перевод";
-"Audio is processed on this Mac and is never sent anywhere. The models are downloaded once, after that no internet is needed." = "Звук обрабатывается на этом Mac и никуда не отправляется. Модели скачиваются один раз, потом интернет не нужен.";
 
 /* Menu */
 "Download Models…" = "Скачать модели…";
@@ -50,23 +49,21 @@
 
 /* Settings */
 "Titron Settings" = "Настройки Titron";
-"Titron shows Russian subtitles for English speech in calls and videos" = "Titron показывает русские субтитры к английской речи в созвонах и видео";
-"Download the models, and the translation starts by itself. Then look for this icon in the menu bar: Titron has no icon in the Dock." = "Скачайте модели, и перевод включится сам. Потом ищите этот значок в строке меню: в Dock у Titron значка нет.";
+"Titron shows Russian subtitles for English speech" = "Titron показывает русские субтитры к английской речи";
+"The sound is never sent anywhere." = "Звук никуда не отправляется.";
+"After the download macOS asks for permission to record audio. Allow it, and the translation starts. The Titron icon %@ will be in the menu bar, not in the Dock." = "После загрузки macOS спросит разрешение на запись звука. Разрешите, и перевод начнётся. Значок Titron %@ будет в строке меню, в Dock его нет.";
+"Audio is processed on this Mac and is never sent anywhere." = "Звук обрабатывается на этом Mac и никуда не отправляется.";
 "Translation" = "Перевод";
 "More Accurate" = "Точнее";
 "Lighter" = "Легче";
 "5.9 GB of RAM" = "5,9 ГБ оперативной памяти";
 "3.8 GB of RAM, half the energy, more mistakes" = "3,8 ГБ оперативной памяти, вдвое меньше энергии, чаще ошибается";
 "%@, recommended for this Mac" = "%@, рекомендуется для этого Mac";
-"Speech Recognition" = "Распознавание речи";
-"Always required" = "Нужно всегда";
-"%@ GB on disk" = "%@ ГБ на диске";
-"In use, %@ GB on disk" = "Используется, %@ ГБ на диске";
-"Not in use, %@ GB on disk" = "Не используется, %@ ГБ на диске";
-"Not downloaded, %@ GB" = "Не скачана, %@ ГБ";
 "Downloaded %@ of %@ GB" = "Скачано %1$@ из %2$@ ГБ";
-"Downloading, %@ of %@ GB" = "Скачивание, %1$@ из %2$@ ГБ";
-"All models in about %lld min" = "Все модели примерно через %lld мин";
+"Downloading, %@ of %@ GB, about %lld min left. The translation switches by itself." = "Загрузка, %1$@ из %2$@ ГБ, ещё около %3$lld мин. Перевод переключится сам.";
+"Downloading, %@ of %@ GB. The translation switches by itself." = "Загрузка, %1$@ из %2$@ ГБ. Перевод переключится сам.";
+"Download %@ GB" = "Скачать %@ ГБ";
+"Continue" = "Продолжить";
 "Delete…" = "Удалить…";
 "Delete the “%@” model" = "Удалить модель «%@»";
 "Delete the “%@” model?" = "Удалить модель «%@»?";
@@ -78,14 +75,11 @@
 "⌃⌘M is taken by another app" = "⌃⌘M занято другой программой";
 "Save Transcripts" = "Сохранять тексты разговоров";
 "Voice %lld" = "Голос %lld";
-"Telling Voices Apart" = "Различение голосов";
-"While transcripts are saved: a colour for each voice in the subtitles, a name in the file" = "Когда тексты сохраняются: цвет голоса в субтитрах и подпись в файле";
 "Save to File" = "Сохранять в файл";
-"Include My Words" = "Сохранять и мои слова";
+"To the %@ folder. Each voice gets its own colour in the subtitles." = "В папку %@. У каждого голоса в субтитрах будет свой цвет.";
+"Include Your Words" = "Сохранять и ваши слова";
 "Uses the microphone, even when you’re muted in the call" = "Через микрофон, даже если в созвоне он выключен";
 "No microphone access" = "Нет доступа к микрофону";
-"Folder" = "Папка";
-"Show in Finder" = "Показать в Finder";
 
 /* Updates */
 "Version %@" = "Версия %@";
@@ -98,8 +92,12 @@
 /* Download */
 "Model download" = "Загрузка моделей";
 "Download" = "Скачать";
-"All Models" = "Все модели";
-"Left to download: %@ GB" = "Осталось скачать: %@ ГБ";
+"Download Models" = "Скачать модели";
+"%@ GB, once: the translation, GigaAM v4 for speech recognition, Nemotron 3 to tell voices apart" = "%@ ГБ, один раз: перевод, распознавание речи GigaAM v4 и различение голосов Nemotron 3";
+"%@ GB left" = "Осталось %@ ГБ";
+"Downloading Models" = "Загрузка моделей";
+"%@ of %@ GB, about %lld min left" = "%1$@ из %2$@ ГБ, ещё около %3$lld мин";
+"%@ of %@ GB" = "%1$@ из %2$@ ГБ";
 "Pause" = "Пауза";
 "Not enough space: %@ GB needed, %@ GB free." = "Не хватает места: нужно %1$@ ГБ, свободно %2$@ ГБ.";
 "The model server returned error %lld. Try again later." = "Сервер моделей ответил ошибкой %lld. Попробуйте позже.";
@@ -108,10 +106,9 @@
 "Download failed. %@" = "Загрузка прервалась. %@";
 
 /* Terms */
-"Terms" = "Термины";
-"Words Kept in English" = "Слова на английском";
 "In the list: %lld" = "В списке: %lld";
-"Edit" = "Изменить";
+"In the list: %lld, for example Redis and GitHub" = "В списке: %lld, например Redis и GitHub";
+"Edit…" = "Изменить…";
 "Edit the words kept in English" = "Изменить слова на английском";
 "Keep in English" = "Не переводить слова";
 "One per line, or separated by commas. The list does not help Titron hear the words." = "По одному в строке или через запятую. На распознавание речи список не влияет.";

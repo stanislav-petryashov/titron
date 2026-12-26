@@ -10,63 +10,32 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            if session.models.usable == nil {
+            if isFirstLaunch {
                 Section {
-                    Label {
-                        Text("Titron shows Russian subtitles for English speech in calls and videos")
-                        Text("Download the models, and the translation starts by itself. Then look for this icon in the menu bar: Titron has no icon in the Dock.")
-                    } icon: { Image(nsImage: TrayIcon.on.image) }
+                    Text("Titron shows Russian subtitles for English speech")
+                    Text("The sound is never sent anywhere.")
                 }
             }
             Section {
                 row(.translatorE4B)
                 row(.translatorE2B)
-                row(.gigaAM)
-                row(.voices)
-                if session.models.state == .idle {
-                    LabeledContent {
-                        Button("Download", action: session.models.start).buttonStyle(.borderedProminent)
-                    } label: {
-                        Text("All Models")
-                        Text("Left to download: \(gigabytes(session.models.total - session.models.bytes)) GB")
-                    }
-                }
+                if session.models.showsCommonRow { commonRow }
+                if !isFirstLaunch { terms }
             } header: {
                 Text("Translation")
             } footer: {
-                Text("Audio is processed on this Mac and is never sent anywhere. The models are downloaded once, after that no internet is needed.")
-            }
-            Section("Terms") {
-                LabeledContent {
-                    Button("Edit") { editsTerms = true }.accessibilityLabel("Edit the words kept in English")
-                } label: {
-                    Text("Words Kept in English")
-                    Text("In the list: \(session.terms.all.count)")
+                if isFirstLaunch {
+                    Text("After the download macOS asks for permission to record audio. Allow it, and the translation starts. The Titron icon \(Image(nsImage: TrayIcon.on.image)) will be in the menu bar, not in the Dock.")
+                } else {
+                    Text("Audio is processed on this Mac and is never sent anywhere.")
                 }
             }
-            Section("Transcripts") {
-                Toggle("Save to File", isOn: $session.savesText)
-                Toggle(isOn: $session.savesMyWords) {
-                    Text("Include My Words")
-                    Text("Uses the microphone, even when you’re muted in the call")
-                }.disabled(!session.savesText)
-                if session.lacksMicrophone {
-                    LabeledContent {
-                        Button("Allow Microphone") { session.openPrivacySettings("Microphone") }
-                    } label: { Text("No microphone access").foregroundStyle(.red) }
-                }
-                if session.hasTexts {
-                    LabeledContent {
-                        Button("Show in Finder", action: session.openTexts)
-                    } label: {
-                        Text("Folder")
-                        Text((session.texts.path as NSString).abbreviatingWithTildeInPath)
+            if !isFirstLaunch { transcripts }
+            if !isFirstLaunch {
+                Section {
+                    LabeledContent("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")") {
+                        Button(action: session.updates.check) { if let version = session.updates.found { Text("Update to \(version)…") } else { Text("Check Now") } }
                     }
-                }
-            }
-            Section {
-                LabeledContent("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")") {
-                    Button(action: session.updates.check) { if let version = session.updates.found { Text("Update to \(version)…") } else { Text("Check Now") } }
                 }
             }
         }
@@ -85,15 +54,17 @@ struct SettingsView: View {
         }
     }
 
-    /// The bar, the button and the error belong to the model that is being downloaded, not to the chosen translator.
+    /// Nothing to translate with: only what leads to the first subtitles.
+    private var isFirstLaunch: Bool { session.models.usable == nil }
+
+    /// Only a translator that can be switched to at once has a radio button. At the first launch both have one: the choice is what to download.
     private func row(_ model: Model) -> some View {
-        let models = session.models, isCurrent = model == models.current
+        let models = session.models, state = isFirstLaunch ? .ready : models.row(model)
+        let isChosen = model == (models.usable ?? models.translator), canChoose = state == .active || state == .ready
+        let lines = Lines(title: model.name, product: model.product, detail: model == .recommended ? String(localized: "\(model.detail), recommended for this Mac") : model.detail, state: text(model, state),
+                          isFailed: isFailed(state), progress: state == .running ? Double(models.size(model)) / Double(model.size) : nil)
         return HStack {
-            let isRecommended = model == .recommended
-            let lines = Lines(title: model.name, detail: isRecommended ? String(localized: "\(model.detail), recommended for this Mac") : model.detail, state: state(model), isFailed: isCurrent && isFailed,
-                              progress: isCurrent && models.state == .running ? Double(models.size(model)) / Double(model.size) : nil)
-            if model.isTranslator {
-                let isChosen = model == models.translator
+            if canChoose {
                 Button { session.use(model) } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Image(systemName: isChosen ? "largecircle.fill.circle" : "circle").foregroundStyle(isChosen ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary)).frame(width: 16)
@@ -108,36 +79,95 @@ struct SettingsView: View {
             } else {
                 lines.frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 24)
             }
-            if isCurrent {
-                switch models.state {
-                case .running: Button("Pause", action: models.pause)
-                case .failed: Button("Try Again", action: models.start)
-                case .idle, .verifying, .ready: EmptyView()
+            if !isFirstLaunch { buttons(model, state) }
+        }
+    }
+
+    @ViewBuilder private func buttons(_ model: Model, _ state: ModelDownload.Row) -> some View {
+        if state != .running, state != .verifying, session.canDelete(model) {
+            Button("Delete…") { (unwanted, asksToDelete) = (model, true) }.accessibilityLabel("Delete the “\(model.name)” model")
+        } else if isFailed(state) {
+            Button("Cancel", action: session.cancelDownload)
+        }
+        switch state {
+        case .absent: Button("Download \(gigabytes(model.size)) GB") { session.download(model) }
+        case .partial: Button("Continue") { session.download(model) }
+        case .running: Button("Pause", action: session.cancelDownload)
+        case .failed: Button("Try Again") { session.download(model) }
+        case .active, .ready, .verifying: EmptyView()
+        }
+    }
+
+    /// At the first launch, and later when only the voices are missing.
+    private var commonRow: some View {
+        let models = session.models, all = gigabytes(models.total), have = gigabytes(models.bytes)
+        return LabeledContent {
+            switch models.state {
+            case .idle: Button("Download", action: models.start).buttonStyle(.borderedProminent)
+            case .running: Button("Pause", action: models.pause)
+            case .failed: Button("Try Again", action: models.start)
+            case .verifying, .ready: EmptyView()
+            }
+        } label: {
+            switch models.state {
+            case .idle:
+                Text("Download Models")
+                if models.bytes == 0 {
+                    Text("\(all) GB, once: the translation, GigaAM v4 for speech recognition, Nemotron 3 to tell voices apart")
+                } else {
+                    Text("\(gigabytes(models.total - models.bytes)) GB left")
                 }
-            } else if session.canDelete(model) {
-                Button("Delete…") { (unwanted, asksToDelete) = (model, true) }.accessibilityLabel("Delete the “\(model.name)” model")
+            case .running:
+                Text("Downloading Models")
+                Text(models.minutesLeft.map { String(localized: "\(have) of \(all) GB, about \($0) min left") } ?? String(localized: "\(have) of \(all) GB")).monospacedDigit()
+                ProgressView(value: Double(models.bytes), total: Double(models.total)).accessibilityLabel("Model download")
+            case .failed(let reason):
+                Text("Downloading Models")
+                Text(reason).foregroundStyle(.red)
+            case .verifying, .ready: Text("Checking files")
             }
         }
     }
 
-    private var isFailed: Bool { if case .failed = session.models.state { true } else { false } }
+    private var terms: some View {
+        LabeledContent {
+            Button("Edit…") { editsTerms = true }.accessibilityLabel("Edit the words kept in English")
+        } label: {
+            let all = session.terms.all
+            Text("Keep in English")
+            if all.contains("Redis"), all.contains("GitHub") { Text("In the list: \(all.count), for example Redis and GitHub") } else { Text("In the list: \(all.count)") }
+        }
+    }
 
-    private func state(_ model: Model) -> String {
-        let models = session.models, have = gigabytes(models.size(model)), all = gigabytes(model.size)
-        if model == models.current {
-            switch models.state {
-            case .running:
-                let text = String(localized: "Downloading, \(have) of \(all) GB")
-                return models.minutesLeft.map { text + ". " + String(localized: "All models in about \($0) min") } ?? text
-            case .verifying: return String(localized: "Checking files")
-            case .failed(let reason): return reason
-            case .idle, .ready: break
+    private var transcripts: some View {
+        Section("Transcripts") {
+            Toggle(isOn: $session.savesText) {
+                Text("Save to File")
+                Text("To the \((session.texts.path as NSString).abbreviatingWithTildeInPath) folder. Each voice gets its own colour in the subtitles.")
+            }
+            Toggle(isOn: $session.savesMyWords) {
+                Text("Include Your Words")
+                Text("Uses the microphone, even when you’re muted in the call")
+            }.disabled(!session.savesText)
+            if session.lacksMicrophone {
+                LabeledContent {
+                    Button("Allow Microphone") { session.openPrivacySettings("Microphone") }
+                } label: { Text("No microphone access").foregroundStyle(.red) }
             }
         }
-        if models.size(model) == 0 { return String(localized: "Not downloaded, \(all) GB") }
-        if models.size(model) < model.size { return String(localized: "Downloaded \(have) of \(all) GB") }
-        if model == models.usable { return String(localized: "In use, \(all) GB on disk") }
-        return model.isTranslator && model != models.translator ? String(localized: "Not in use, \(all) GB on disk") : String(localized: "\(all) GB on disk")
+    }
+
+    private func isFailed(_ state: ModelDownload.Row) -> Bool { if case .failed = state { true } else { false } }
+
+    private func text(_ model: Model, _ state: ModelDownload.Row) -> String {
+        let have = gigabytes(session.models.size(model)), all = gigabytes(model.size)
+        return switch state {
+        case .active, .ready, .absent: ""
+        case .partial: String(localized: "Downloaded \(have) of \(all) GB")
+        case .running: session.models.minutesLeft.map { String(localized: "Downloading, \(have) of \(all) GB, about \($0) min left. The translation switches by itself.") } ?? String(localized: "Downloading, \(have) of \(all) GB. The translation switches by itself.")
+        case .verifying: String(localized: "Checking files")
+        case .failed(let reason): reason
+        }
     }
 }
 
@@ -154,14 +184,15 @@ private struct AsHighAsNeeded: ViewModifier, Layout {
 }
 
 private struct Lines: View {
-    let title: String, detail: String, state: String
+    let title: String, product: String, detail: String, state: String
     var isFailed = false, progress: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
+            Text(product).font(.callout)
             Text(detail).font(.callout).foregroundStyle(.secondary)
-            Text(state).font(.callout).foregroundStyle(isFailed ? AnyShapeStyle(.red) : AnyShapeStyle(.primary)).monospacedDigit()
+            if !state.isEmpty { Text(state).font(.callout).foregroundStyle(isFailed ? AnyShapeStyle(.red) : AnyShapeStyle(.primary)).monospacedDigit() }
             if let progress { ProgressView(value: progress).accessibilityLabel("Model download") }
         }
         .fixedSize(horizontal: false, vertical: true)

@@ -169,23 +169,9 @@ extension Model {
     static let recommended = ProcessInfo.processInfo.physicalMemory >> 30 >= 16 ? translatorE4B : translatorE2B
     var isTranslator: Bool { self == .translatorE4B || self == .translatorE2B }
 
-    var name: String {
-        switch self {
-        case .translatorE4B: String(localized: "More Accurate")
-        case .translatorE2B: String(localized: "Lighter")
-        case .gigaAM: String(localized: "Speech Recognition")
-        case .voices: String(localized: "Telling Voices Apart")
-        }
-    }
-    /// The price of a translator, or what else the model is for.
-    var detail: String {
-        switch self {
-        case .translatorE4B: String(localized: "5.9 GB of RAM")
-        case .translatorE2B: String(localized: "3.8 GB of RAM, half the energy, more mistakes")
-        case .gigaAM: String(localized: "Always required")
-        case .voices: String(localized: "While transcripts are saved: a colour for each voice in the subtitles, a name in the file")
-        }
-    }
+    /// Of a translator, as the next one.
+    var name: String { self == .translatorE4B ? String(localized: "More Accurate") : String(localized: "Lighter") }
+    var detail: String { self == .translatorE4B ? String(localized: "5.9 GB of RAM") : String(localized: "3.8 GB of RAM, half the energy, more mistakes") }
 }
 
 /// Below one gigabyte with two decimals, otherwise the number of a small model stands still. The decimal mark follows the language of the interface, not the region of the Mac.
