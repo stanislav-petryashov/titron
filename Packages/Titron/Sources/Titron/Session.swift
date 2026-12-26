@@ -345,7 +345,7 @@ import TranslationLlama
         self.splits = splits
         splitting = Task { [transcript] in
             for await split in waiting {
-                if let russian = await pipeline.translate(split.english, after: split.previous) { await transcript.split(split, into: russian) }
+                if let translation = await pipeline.translate(split.english, after: split.previous) { await transcript.split(split, into: translation) }
             }
         }
         Task { try? await engines.translator.wake() }  // An error comes again with the first phrase and is handled there.

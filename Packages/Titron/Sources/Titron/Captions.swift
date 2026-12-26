@@ -5,7 +5,7 @@ enum TextSize: String, CaseIterable {
     case small, normal, large
 
     var title: LocalizedStringKey { switch self { case .small: "Small"; case .normal: "Medium"; case .large: "Large" } }
-    var russian: (size: CGFloat, line: CGFloat) { switch self { case .small: (20, 27); case .normal: (24, 32); case .large: (30, 40) } }
+    var translation: (size: CGFloat, line: CGFloat) { switch self { case .small: (20, 27); case .normal: (24, 32); case .large: (30, 40) } }
     var message: (title: CGFloat, detail: CGFloat) { switch self { case .small: (14, 12); case .normal: (15, 13); case .large: (19, 16) } }
     var english: (size: CGFloat, line: CGFloat) { switch self { case .small: (14, 19); case .normal: (16, 22); case .large: (20, 26) } }
 }
@@ -42,7 +42,7 @@ private struct Captions: View {
     var body: some View {
         let tones = Tones(increasedContrast: contrast == .increased, opaque: opaque), isColumn = window.layout == .column
         content(tones, isColumn)
-            .frame(maxWidth: isColumn ? .infinity : size.russian.size * 34, alignment: .leading)  // A line the eye can follow, also in the widest bar.
+            .frame(maxWidth: isColumn ? .infinity : size.translation.size * 34, alignment: .leading)  // A line the eye can follow, also in the widest bar.
             .padding(margin)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isColumn ? .bottomLeading : .bottom)
             .background(tones.background)
@@ -57,7 +57,7 @@ private struct Captions: View {
             MessageView(session: session, window: window, message: message, size: size.message, tones: tones)
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                RussianColumn(window: window, phrases: session.phrases.filter { !$0.russian.isEmpty }, speakers: session.speakers, size: size, tones: tones, gap: isColumn ? 20 : 12, showsOriginals: isColumn && showsOriginal, showsSpeakers: session.tellsVoices)
+                TranslationColumn(window: window, phrases: session.phrases.filter { !$0.translation.isEmpty }, speakers: session.speakers, size: size, tones: tones, gap: isColumn ? 20 : 12, showsOriginals: isColumn && showsOriginal, showsSpeakers: session.tellsVoices)
                 .id(window.layout)
                 if !isColumn, showsOriginal, let last = session.phrases.last { EnglishStrip(text: last.english, size: size).foregroundStyle(tones.original).id(last.id) }
             }
@@ -67,7 +67,7 @@ private struct Captions: View {
 
 /// Phrases one under another, the current one at the bottom. The column hangs from its top, so a new line appears below the edge
 /// and the whole column rises by it: words already read never jump.
-private struct RussianColumn: View {
+private struct TranslationColumn: View {
     let window: CaptionWindow, phrases: [Phrase], speakers: [Int: Transcript.Speaker], size: TextSize, tones: Tones, gap: CGFloat, showsOriginals: Bool, showsSpeakers: Bool
     /// Height each phrase takes. The current one never gets lower: its empty last line waits for the next words.
     @State private var heights: [Int: CGFloat] = [:]
@@ -90,7 +90,7 @@ private struct RussianColumn: View {
             VStack(alignment: .leading, spacing: gap) {
                 ForEach(phrases) { phrase in
                     VStack(alignment: .leading, spacing: 4) {
-                        russian(phrase)
+                        translation(phrase)
                         if showsOriginals { original(phrase) }
                     }
                     .background(alignment: .leading) {
@@ -113,11 +113,11 @@ private struct RussianColumn: View {
         return speakers[phrases[index - 1].id] == speaker
     }
 
-    private func russian(_ phrase: Phrase) -> some View {
+    private func translation(_ phrase: Phrase) -> some View {
         Text(text(phrase))
-            .font(.system(size: size.russian.size, weight: .medium))
+            .font(.system(size: size.translation.size, weight: .medium))
             .tracking(0.2)  // Light text on a dark ground looks denser than it is.
-            .lineHeight(.exact(points: size.russian.line))
+            .lineHeight(.exact(points: size.translation.line))
             .contentTransition(.identity)  // A fade draws the old and the new words over each other.
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -146,7 +146,7 @@ private struct RussianColumn: View {
     }
 
     private func text(_ phrase: Phrase) -> AttributedString {
-        let words = phrase.russian.split(separator: " "), isCurrent = phrase.id == phrases.last?.id, settled = isCurrent ? phrase.settled : words.count
+        let words = phrase.translation.split(separator: " "), isCurrent = phrase.id == phrases.last?.id, settled = isCurrent ? phrase.settled : words.count
         let all = words.joined(separator: " "), end = all.index(all.startIndex, offsetBy: words.prefix(settled).joined(separator: " ").count)
         var text = AttributedString(all)
         text.foregroundColor = tones.soft
@@ -175,7 +175,7 @@ private struct VoiceLine: View {
     }
 }
 
-/// Exactly two lines, so the English never moves the Russian. A longer phrase shows its last two. `isWhole`: all its lines, for a phrase that is over.
+/// Exactly two lines, so the English never moves the translation. A longer phrase shows its last two. `isWhole`: all its lines, for a phrase that is over.
 private struct EnglishStrip: View {
     let text: String, size: TextSize
     var isWhole = false

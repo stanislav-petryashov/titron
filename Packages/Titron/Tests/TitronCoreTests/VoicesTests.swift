@@ -5,10 +5,10 @@ import Testing
 
 private let start = 1_800_000_000.0
 
-private func phrase(_ id: Int, _ english: String, at second: Double, _ russian: String = "") -> Phrase {
+private func phrase(_ id: Int, _ english: String, at second: Double, _ translation: String = "") -> Phrase {
     var phrase = Phrase(id: id)
     phrase.words = english.split(separator: " ").enumerated().map { Word(String($1), start: start + second + Double($0), end: start + second + Double($0) + 0.8) }
-    phrase.russian = russian
+    phrase.translation = translation
     return phrase
 }
 
@@ -100,7 +100,7 @@ private var question: Phrase { var phrase = phrase(0, "Is it ready? Yes it is.",
             await transcript.split(first, into: ["A", "X"])
             await transcript.heard([turn(1, 5, 8)])
             let second = try #require(await transcript.splits().first)
-            #expect(second.english == ["four five", "six seven eight"] && second.previous == [Exchange(english: "one two three", russian: "A")])
+            #expect(second.english == ["four five", "six seven eight"] && second.previous == [Exchange(english: "one two three", translation: "A")])
             await transcript.split(second, into: ["B", "C"])
         }
         #expect(try folder.text() == "00  Voice 1\nA\none two three\n\n03  Voice 2\nB\nfour five\n\n05  Voice 1\nC\nsix seven eight\n\n")

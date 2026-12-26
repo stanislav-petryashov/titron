@@ -122,16 +122,16 @@ private actor Fickle: Translator {
     let pipeline = Pipeline(source: Script([6]), speech: Speech("one two three four five six seven eight nine ten eleven twelve"), translator: Fickle())
     async let shown = pipeline.phrases.reduce(into: [Phrase]()) { $0.append($1) }
     try await pipeline.run()
-    let drafts = await Set(shown.filter { $0.stage == .speaking }.map(\.russian)).subtracting([""]).count, made = await pipeline.metrics.translations - 1
+    let drafts = await Set(shown.filter { $0.stage == .speaking }.map(\.translation)).subtracting([""]).count, made = await pipeline.metrics.translations - 1
     #expect(made > 4 && drafts == (made + 1) / 2)
 }
 
 @Test func everyWordEndsInOnePhrase() async throws {
     let result = try await run([3, -3, 2], "We ship it. Then we rest and sleep a bit.")
     #expect(result.final.map(\.english) == ["We ship it.", "Then we rest", "and sleep a bit."])
-    #expect(result.final.map(\.russian) == ["WE SHIP IT.", "THEN WE REST", "AND SLEEP A BIT."])
+    #expect(result.final.map(\.translation) == ["WE SHIP IT.", "THEN WE REST", "AND SLEEP A BIT."])
     #expect(result.final.map(\.id) == [0, 1, 2])
-    #expect(result.metrics.phrases == 3 && result.metrics.english.count == 10 && result.metrics.russian.count == 10 && result.metrics.failures == 0)
+    #expect(result.metrics.phrases == 3 && result.metrics.english.count == 10 && result.metrics.translation.count == 10 && result.metrics.failures == 0)
     #expect(await result.speech.utterances == 2)
 }
 
@@ -147,7 +147,7 @@ private actor Fickle: Translator {
 @Test func finalCancelsTheDraftOfASlowTranslator() async throws {
     let started = ContinuousClock.now, translator = Echo(delay: .milliseconds(300))
     let result = try await run([2, -3], "one two three four", translator)
-    #expect(result.final.map(\.russian) == ["ONE TWO THREE FOUR"])
+    #expect(result.final.map(\.translation) == ["ONE TWO THREE FOUR"])
     #expect(ContinuousClock.now - started < .seconds(1.5))
 }
 
@@ -165,7 +165,7 @@ private actor Fickle: Translator {
     #expect(drafts.contains { $0.settled > 0 })
     for (before, now) in zip(drafts, drafts.dropFirst()) {
         #expect(now.settled >= before.settled)
-        #expect(now.russian.split(separator: " ").starts(with: before.russian.split(separator: " ").prefix(before.settled)))
+        #expect(now.translation.split(separator: " ").starts(with: before.translation.split(separator: " ").prefix(before.settled)))
     }
     #expect(result.final.map(\.settled) == [8])
 }
@@ -175,7 +175,7 @@ private actor Fickle: Translator {
     await source.breakAtTheEnd()
     async let shown = pipeline.phrases.reduce(into: [Phrase]()) { $0.append($1) }
     await #expect(throws: Script.Broken.self) { try await pipeline.run() }
-    #expect(await shown.last?.russian == "ONE TWO THREE FOUR")
+    #expect(await shown.last?.translation == "ONE TWO THREE FOUR")
     #expect(await speech.utterances == 1)  // The same recogniser may be used again.
 }
 
@@ -195,7 +195,7 @@ private struct Late: SpeechSession {
 
 @Test func aBrokenTranslatorStillShowsEnglish() async throws {
     let result = try await run([2, -3], "one two three four", Echo(broken: true))
-    #expect(result.final.map(\.english) == ["one two three four"] && result.final[0].russian.isEmpty)
+    #expect(result.final.map(\.english) == ["one two three four"] && result.final[0].translation.isEmpty)
     #expect(result.metrics.failures > 0)
 }
 
@@ -206,11 +206,11 @@ private struct Late: SpeechSession {
 }
 
 @Test func partsAreTranslatedOneAfterAnother() async throws {
-    let translator = Echo(), pipeline = Pipeline(source: Script([2, -3]), speech: Speech("one two three four"), translator: translator), before = Exchange(english: "x", russian: "X")
+    let translator = Echo(), pipeline = Pipeline(source: Script([2, -3]), speech: Speech("one two three four"), translator: translator), before = Exchange(english: "x", translation: "X")
     try await pipeline.run()
     #expect(await pipeline.translate(["one", "two"], after: [before]) == ["ONE", "TWO"])
     let last = await translator.requests.last
-    #expect(last?.previous == [before, Exchange(english: "one", russian: "ONE")] && last?.fixed == "")
+    #expect(last?.previous == [before, Exchange(english: "one", translation: "ONE")] && last?.fixed == "")
 }
 
 @Test func partsGiveWayToPhrases() async throws {
@@ -266,5 +266,5 @@ private actor Breaking: SpeechSession {
     let pipeline = Pipeline(source: Script([2]), speech: Breaking(), translator: Echo())
     async let shown = pipeline.phrases.reduce(into: [Phrase]()) { $0.append($1) }
     await #expect(throws: Breaking.Broken.self) { try await pipeline.run() }
-    #expect(await shown.last { $0.stage == .translated }?.russian == "ONE TWO THREE")
+    #expect(await shown.last { $0.stage == .translated }?.translation == "ONE TWO THREE")
 }

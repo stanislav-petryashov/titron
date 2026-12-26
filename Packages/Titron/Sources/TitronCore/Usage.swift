@@ -25,9 +25,9 @@ public extension Pipeline.Metrics {
         }
         return """
             word -> English \(line(english))
-            word -> Russian \(line(russian))
-            phrase end -> final Russian \(line(final))
-            phrases \(phrases), translations \(translations), failures \(failures), Russian words changed after they appeared: \(erased) for \(kept) kept
+            word -> translation \(line(translation))
+            phrase end -> final translation \(line(final))
+            phrases \(phrases), translations \(translations), failures \(failures), translated words changed after they appeared: \(erased) for \(kept) kept
             """
     }
 }

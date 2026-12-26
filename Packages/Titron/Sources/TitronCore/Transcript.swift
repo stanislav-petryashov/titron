@@ -118,15 +118,15 @@ public actor Transcript {
         }
     }
 
-    /// Puts one entry for each part in the place of the whole one. `russian`: the translations of `english`.
+    /// Puts one entry for each part in the place of the whole one. `translations`: of `english`.
     /// Nothing changes if the voices are known better by now, or if the user has edited the entry.
-    public func split(_ split: Split, into russian: [String]) {
-        guard let file, let index = entries.firstIndex(where: { $0.id == split.id }), stretches(of: entries[index].said.voices) == split.ranges, russian.count == split.ranges.count, !russian.contains("") else { return }
+    public func split(_ split: Split, into translations: [String]) {
+        guard let file, let index = entries.firstIndex(where: { $0.id == split.id }), stretches(of: entries[index].said.voices) == split.ranges, translations.count == split.ranges.count, !translations.contains("") else { return }
         let old = entries[index]
-        let parts = zip(split.ranges, russian).map { range, russian in
+        let parts = zip(split.ranges, translations).map { range, translation in
             var phrase = old.phrase
             phrase.words = Array(old.phrase.words[range])
-            phrase.russian = russian
+            phrase.translation = translation
             let calls = old.said.calls.filter { range.contains($0.word) }.map { (name: $0.name, word: $0.word - range.lowerBound) }
             let speaker = old.said.voices[range.lowerBound].map(name(of:)) ?? ""
             return entry(phrase, old.range.lowerBound + range.lowerBound..<old.range.lowerBound + range.upperBound, of: old.whole, calls: calls, by: speaker, isMine: false)
@@ -141,11 +141,11 @@ public actor Transcript {
     private func entry(_ phrase: Phrase, _ range: Range<Int>, of whole: [Word], calls: [(name: String, word: Int)], by speaker: String, isMine: Bool) -> Entry {
         func letters(_ text: String) -> String { text.lowercased().filter { $0.isLetter || $0.isNumber } }
         // Russian speech comes back from the translator as it was.
-        let original = letters(phrase.russian) == letters(phrase.english) && !phrase.russian.isEmpty ? "" : phrase.english
+        let original = letters(phrase.translation) == letters(phrase.english) && !phrase.translation.isEmpty ? "" : phrase.english
         let start = phrase.words.first.map { Date(timeIntervalSince1970: $0.start) } ?? .now
         let said = Said(words: phrase.words, voices: isMine ? [] : voices(of: whole, range), calls: calls, isMine: isMine)
         nextID += 1
-        return Entry(id: nextID, phrase: phrase, whole: whole, range: range, time: text(start, "HH:mm:ss"), lines: [phrase.russian, original].filter { !$0.isEmpty }, said: said, speaker: speaker)
+        return Entry(id: nextID, phrase: phrase, whole: whole, range: range, time: text(start, "HH:mm:ss"), lines: [phrase.translation, original].filter { !$0.isEmpty }, said: said, speaker: speaker)
     }
 
     /// Always from the whole phrase, so that a split changes no voice. A later turn may move the border by a word: it stays in its part.
@@ -158,7 +158,7 @@ public actor Transcript {
         var found: [Exchange] = [], start = entries[index].phrase.words[0].start
         for entry in entries[..<index].reversed() where !entry.said.isMine {
             guard found.count < contextPhrases, let first = entry.phrase.words.first, let last = entry.phrase.words.last, start - last.end < contextLife else { break }
-            if !entry.phrase.russian.isEmpty { found.insert(Exchange(english: entry.phrase.english, russian: entry.phrase.russian), at: 0) }
+            if !entry.phrase.translation.isEmpty { found.insert(Exchange(english: entry.phrase.english, translation: entry.phrase.translation), at: 0) }
             start = first.start
         }
         return found

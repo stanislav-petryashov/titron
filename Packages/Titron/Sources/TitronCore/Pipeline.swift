@@ -4,25 +4,25 @@ import Foundation
 public struct Phrase: Sendable, Identifiable, Equatable {
     public enum Stage: Sendable { case speaking, spoken, translated }
     public let id: Int
-    public var russian = ""
+    public var translation = ""
     /// The English words. Their times are seconds since 1970, so words of two tracks can be compared.
     public var words: [Word] = []
     public var english: String { words.map(\.text).joined(separator: " ") }
-    /// How many first Russian words stay in the next drafts. Only the final translation may replace them.
+    /// How many first words of the translation stay in the next drafts. Only the final translation may replace them.
     public var settled = 0
     /// `spoken`: the English will not change. `translated`: nothing will.
     public var stage = Stage.speaking
 }
 
-/// Sound -> English words -> phrases -> Russian, for one track.
+/// Sound -> English words -> phrases -> translation, for one track.
 ///
 /// The translator runs one request at a time: finished phrases in order, then the newest draft of the open one.
 public actor Pipeline {
     public struct Metrics: Sendable {
         /// From the end of a word in the air to the word on the screen, to its first translation, and from the end of a phrase to the final translation.
-        public var english = LatencyHistogram(), russian = LatencyHistogram(), final = LatencyHistogram()
+        public var english = LatencyHistogram(), translation = LatencyHistogram(), final = LatencyHistogram()
         public var phrases = 0, translations = 0, failures = 0
-        /// Russian words shown and then changed, and Russian words that stayed.
+        /// Words of the translation shown and then changed, and those that stayed.
         public var erased = 0, kept = 0
     }
     private struct Job {
@@ -49,7 +49,7 @@ public actor Pipeline {
     private var draftTime = 0.0, draftWords = 0
     /// When the sound at position 0 was in the air. Moves when sound is lost.
     private var soundStart = SuspendingClock.now
-    /// When each word of the open phrase appeared in English and in Russian.
+    /// When each word of the open phrase appeared in English and in the translation.
     private var seen: [SuspendingClock.Instant] = [], read: [SuspendingClock.Instant] = []
 
     private var finals: [Job] = [], draft: Job?, worker: Task<Void, Never>?
@@ -191,7 +191,7 @@ public actor Pipeline {
                 let answer = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
                 if answer.isEmpty { return nil }
                 answers.append(answer)
-                previous = previous.suffix(contextPhrases - 1) + [Exchange(english: text, russian: answer)]
+                previous = previous.suffix(contextPhrases - 1) + [Exchange(english: text, translation: answer)]
             } catch is CancellationError where !Task.isCancelled {} catch { return nil }
         }
         return answers
@@ -234,10 +234,10 @@ public actor Pipeline {
             last = (job.phrase.id, text, answer, opening.isEmpty)
         }
         if isFinal { finish(job, answer) } else if let answer, job.phrase.id == open.id {
-            isHeld = !isHeld && !replaces(answer, open.russian, agreed: agreed)
+            isHeld = !isHeld && !replaces(answer, open.translation, agreed: agreed)
             if isHeld { return }
-            count(from: open.russian, to: answer)
-            open.russian = answer
+            count(from: open.translation, to: answer)
+            open.translation = answer
             open.settled = fixed.split(separator: " ").count
             while read.count < job.words.count { read.append(.now) }
             output.yield(open)
@@ -247,23 +247,23 @@ public actor Pipeline {
     /// Without an answer the last draft stays.
     private func finish(_ job: Job, _ answer: String?) {
         var phrase = job.phrase
-        if let answer { count(from: phrase.russian, to: answer); phrase.russian = answer }
+        if let answer { count(from: phrase.translation, to: answer); phrase.translation = answer }
         phrase.stage = .translated
-        phrase.settled = phrase.russian.split(separator: " ").count
+        phrase.settled = phrase.translation.split(separator: " ").count
         output.yield(phrase)
-        if !phrase.russian.isEmpty {
-            previous = previous.suffix(contextPhrases - 1) + [Exchange(english: phrase.english, russian: phrase.russian)]
+        if !phrase.translation.isEmpty {
+            previous = previous.suffix(contextPhrases - 1) + [Exchange(english: phrase.english, translation: phrase.translation)]
             previousEnd = job.words.last!.end
         }
         let now = SuspendingClock.now
         func delay(_ word: Word, _ shown: SuspendingClock.Instant) -> Double { (shown - job.soundStart) / .seconds(1) - word.end }
         for (index, word) in job.words.enumerated() {
             metrics.english.add(delay(word, job.seen[index]))
-            metrics.russian.add(delay(word, index < job.read.count ? job.read[index] : now))
+            metrics.translation.add(delay(word, index < job.read.count ? job.read[index] : now))
         }
         metrics.final.add(delay(job.words.last!, now))
         metrics.phrases += 1
-        metrics.kept += phrase.russian.split(separator: " ").count
+        metrics.kept += phrase.translation.split(separator: " ").count
     }
 
     private func count(from old: String, to new: String) {

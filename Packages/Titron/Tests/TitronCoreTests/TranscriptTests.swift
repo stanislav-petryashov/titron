@@ -6,9 +6,9 @@ import Testing
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString), transcript = Transcript(folder: folder), files = FileManager.default
     defer { try? files.removeItem(at: folder) }
     let start = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 14, minute: 5, second: 7)))
-    func phrase(_ english: String, _ russian: String, after seconds: Double) -> Phrase {
+    func phrase(_ english: String, _ translation: String, after seconds: Double) -> Phrase {
         var phrase = Phrase(id: 0)
-        (phrase.russian, phrase.words) = (russian, [Word(english, start: start.timeIntervalSince1970 + seconds, end: 0)])
+        (phrase.translation, phrase.words) = (translation, [Word(english, start: start.timeIntervalSince1970 + seconds, end: 0)])
         return phrase
     }
     try await transcript.add(phrase("Hello.", "Привет.", after: 0))

@@ -6,7 +6,7 @@ enum CaptionLayout: String, CaseIterable {
 
     var title: LocalizedStringKey { self == .bar ? "Bar" : "Column" }
     var other: CaptionLayout { self == .bar ? .column : .bar }
-    /// Two Russian lines and the English fit even with large text.
+    /// Two lines of the translation and the English fit even with large text.
     var smallest: NSSize { self == .bar ? NSSize(width: 480, height: 160) : NSSize(width: 340, height: 280) }
     var largest: NSSize { self == .bar ? NSSize(width: 1000, height: 320) : NSSize(width: 560, height: 720) }
 

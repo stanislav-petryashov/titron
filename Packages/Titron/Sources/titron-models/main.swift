@@ -25,9 +25,9 @@ if arguments.count == 4, arguments[1] == "phrases" {
     var run = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(filePath: arguments[3]))) as! [String: Any], phrases = run["phrases"] as! [[String: Any]], before: [Exchange] = []
     for i in phrases.indices {
         if i > 0, phrases[i - 1]["episode"] as! String != phrases[i]["episode"] as! String { before = [] }
-        let english = phrases[i]["en"] as! String, start = clock.now, russian = try await translator.translate(english, after: before, fixed: "")
-        phrases[i]["ru"] = russian; phrases[i]["mt"] = (clock.now - start) / .seconds(1)
-        before = before.suffix(2) + [Exchange(english: english, russian: russian)]
+        let english = phrases[i]["en"] as! String, start = clock.now, translation = try await translator.translate(english, after: before, fixed: "")
+        phrases[i]["ru"] = translation; phrases[i]["mt"] = (clock.now - start) / .seconds(1)
+        before = before.suffix(2) + [Exchange(english: english, translation: translation)]
     }
     run["phrases"] = phrases
     try JSONSerialization.data(withJSONObject: run).write(to: URL(filePath: arguments[4]))
@@ -37,9 +37,9 @@ if arguments.count == 4, arguments[1] == "phrases" {
 if arguments.count == 2, arguments[1] == "rest" {
     let translator = try await LlamaTranslator.load(URL(filePath: arguments[2])), clock = ContinuousClock(), phrase = "We do not restart the 42 servers before Monday."
     func translate(_ state: String) async throws -> String {
-        let start = clock.now, russian = try await translator.translate(phrase, after: [], fixed: "")
-        print(state, (clock.now - start) / .seconds(1), "s,", Usage.now.summary(since: .now, seconds: 1), russian)
-        return russian
+        let start = clock.now, translation = try await translator.translate(phrase, after: [], fixed: "")
+        print(state, (clock.now - start) / .seconds(1), "s,", Usage.now.summary(since: .now, seconds: 1), translation)
+        return translation
     }
     let first = try await translate("loaded")
     for _ in 0..<3 {
@@ -104,7 +104,7 @@ await translator.keep(Terms(Terms.builtIn))
 let pipeline = Pipeline(source: Files(files), speech: speech, translator: translator)
 let before = Usage.now, began = ContinuousClock.now
 print("from", Date.now.formatted(.iso8601))
-async let shown: Void = { for await phrase in pipeline.phrases where phrase.stage == .translated && phrase.id < 4 { print("  EN \(phrase.english)\n  RU \(phrase.russian)") } }()
+async let shown: Void = { for await phrase in pipeline.phrases where phrase.stage == .translated && phrase.id < 4 { print("  EN \(phrase.english)\n  RU \(phrase.translation)") } }()
 try await pipeline.run()
 await shown
 print("to", Date.now.formatted(.iso8601))

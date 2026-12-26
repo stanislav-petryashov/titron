@@ -28,11 +28,11 @@ public protocol SpeechSession: Sendable {
 }
 
 public struct Exchange: Sendable, Equatable {
-    public let english: String, russian: String
+    public let english: String, translation: String
 
-    public init(english: String, russian: String) {
+    public init(english: String, translation: String) {
         self.english = english
-        self.russian = russian
+        self.translation = translation
     }
 }
 

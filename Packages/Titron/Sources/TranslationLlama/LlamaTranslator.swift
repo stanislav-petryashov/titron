@@ -69,7 +69,7 @@ public actor LlamaTranslator: Translator {
     public func translate(_ text: String, after previous: [Exchange], fixed: String) throws -> String {
         let engine = try awake()
         let lines = { (part: KeyPath<Exchange, String>) in previous.map { $0[keyPath: part] }.joined(separator: "\n") }
-        let earlier = previous.isEmpty ? "" : "[PREVIOUS_SOURCE]\n\(lines(\.english))\n\n[PREVIOUS_TRANSLATION]\n\(lines(\.russian))\n\n"
+        let earlier = previous.isEmpty ? "" : "[PREVIOUS_SOURCE]\n\(lines(\.english))\n\n[PREVIOUS_TRANSLATION]\n\(lines(\.translation))\n\n"
         let prompt = tokens(engine, "<bos><|turn>system\n\(Self.task(terms.names(in: text)))<turn|>\n<|turn>user\n\(earlier)[CURRENT_SOURCE]\n\(text)<turn|>\n<|turn>model\n\(fixed)")
         let same = min(zip(prompt, cached).prefix { $0 == $1 }.count, prompt.count - 1)
         if llama_memory_seq_rm(llama_get_memory(engine.context), 0, llama_pos(same), -1) { cached.removeSubrange(same...) } else { forget(engine) }
