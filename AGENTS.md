@@ -1,9 +1,9 @@
 # Development rules
 
-Start with [docs/PROGRESS.md](docs/PROGRESS.md): it has the current stage and the next task. How the app is built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Start with [docs/PROGRESS.md](docs/PROGRESS.md): it has the current stage and the next task. How the app works: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How to build it: [docs/BUILD.md](docs/BUILD.md).
 
 - Talk to the user in Russian. Everything in the repository is in English: code, identifiers, comments, documents, commit messages.
-- No Cyrillic in the repository. The exceptions are the Russian localization in `Packages/Titron/Localization/ru.lproj`, Russian text that is test data in `Packages/Titron/Tests`, `README.ru.md` with the sample of a transcript in `README.md`, and model output quoted in «» in `docs/BENCHMARKS.md`. Check with `scripts/check_cyrillic.sh`.
+- No Cyrillic in the repository. The exceptions are the Russian localization in `Packages/Titron/Localization/ru.lproj`, Russian text that is test data in `Packages/Titron/Tests`, `README.ru.md` with the link to it in `README.md`, and model output quoted in «» in `docs/BENCHMARKS.md`. Check with `scripts/check_cyrillic.sh`.
 - Do not start the next stage without the user's explicit consent. Do not build features of later stages in advance.
 - Do not publish the app, the models or the repository without permission.
 - Swift 6, strict concurrency. No allocations, locks or logging in the audio callback.
