@@ -37,6 +37,8 @@ public actor Transcript {
     /// The name of the file without the people.
     private var title = ""
     private var entries: [Entry] = [], turns: [Turn] = []
+    /// How many first entries are in a former language. They stay as they are and are not shown to the translator.
+    private var former = 0
     /// Goes on in the next conversation: a split of the last one must not find an entry here.
     private var nextID = 0
     /// The voices of the conversation, in the order they appeared, and their names, guessed from the talk.
@@ -64,7 +66,7 @@ public actor Transcript {
         if isNext || start.timeIntervalSince(last) > 600 || start.timeIntervalSince(began) > 10_800 {
             try? write()
             unwritten = ""
-            (file, began, entries, known, guesses) = (nil, start, [], [], [:])
+            (file, began, entries, former, known, guesses) = (nil, start, [], 0, [], [:])
             turns.removeAll { $0.end < start.timeIntervalSince1970 }
         }
         last = max(last, start)
@@ -99,6 +101,9 @@ public actor Transcript {
         unwritten = ""
     }
 
+    /// The next phrases are translated into another language.
+    public func changeLanguage() { former = entries.count }
+
     public func heard(_ new: [Turn]) {
         turns += new
         let start = (new.map(\.start).min() ?? .infinity) - 1
@@ -110,7 +115,7 @@ public actor Transcript {
 
     /// Phrases of several people. Each comes once, and again only if a later turn cuts it differently.
     public func splits() -> [Split] {
-        entries.indices.compactMap { index in
+        entries.indices.dropFirst(former).compactMap { index in
             let entry = entries[index], ranges = stretches(of: entry.said.voices)
             guard !entry.isEdited, ranges.count > 1, ranges.allSatisfy({ $0.count > 1 }), ranges != entry.offered else { return nil }
             entries[index].offered = ranges
@@ -121,7 +126,7 @@ public actor Transcript {
     /// Puts one entry for each part in the place of the whole one. `translations`: of `english`.
     /// Nothing changes if the voices are known better by now, or if the user has edited the entry.
     public func split(_ split: Split, into translations: [String]) {
-        guard let file, let index = entries.firstIndex(where: { $0.id == split.id }), stretches(of: entries[index].said.voices) == split.ranges, translations.count == split.ranges.count, !translations.contains("") else { return }
+        guard let file, let index = entries.firstIndex(where: { $0.id == split.id }), index >= former, stretches(of: entries[index].said.voices) == split.ranges, translations.count == split.ranges.count, !translations.contains("") else { return }
         let old = entries[index]
         let parts = zip(split.ranges, translations).map { range, translation in
             var phrase = old.phrase
@@ -156,7 +161,7 @@ public actor Transcript {
     /// The same context a phrase gets in the subtitles.
     private func phrases(before index: Int) -> [Exchange] {
         var found: [Exchange] = [], start = entries[index].phrase.words[0].start
-        for entry in entries[..<index].reversed() where !entry.said.isMine {
+        for entry in entries[former..<index].reversed() where !entry.said.isMine {
             guard found.count < contextPhrases, let first = entry.phrase.words.first, let last = entry.phrase.words.last, start - last.end < contextLife else { break }
             if !entry.phrase.translation.isEmpty { found.insert(Exchange(english: entry.phrase.english, translation: entry.phrase.translation), at: 0) }
             start = first.start

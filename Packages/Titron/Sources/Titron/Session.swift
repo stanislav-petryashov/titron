@@ -54,6 +54,15 @@ import TranslationLlama
         }
     }
     private var keptTerms = Terms([])
+    /// Of the subtitles. A translation at work starts again with the same models: two languages never meet in one phrase.
+    var language: Language {
+        didSet {
+            models.defaults.set(language.rawValue, forKey: "language")
+            if language != oldValue, state == .running { Task { await halt() } }
+        }
+    }
+    /// Of the last run.
+    private var lastLanguage: Language?
     private(set) var state = State.stopped
     /// What the user has asked for. `state` follows later: the last phrase is still translated, the models are still loaded.
     private(set) var isWanted = false
@@ -122,9 +131,15 @@ import TranslationLlama
     private var lastRepair = ContinuousClock.now - .seconds(3600)
     private var report: () async -> String = { "" }
 
-    init(models: ModelDownload = ModelDownload()) {
+    init(models: ModelDownload = ModelDownload(), preferred: [String] = Locale.preferredLanguages) {
         // Titron 0.2.0 kept the choice of a translator whose download was paused.
         self.models = if !models.wasRunning, let usable = models.usable, usable != models.translator { models.choosing(usable) } else { models }
+        // Before 0.4.0 there was only Russian, so whoever has the models keeps it.
+        let stored = Language(rawValue: models.defaults.string(forKey: "language") ?? "")
+        let language = stored ?? (models.usable != nil ? .russian : .first(for: preferred))
+        self.language = language
+        // Once: a later change in macOS does not switch the subtitles.
+        if stored == nil { models.defaults.set(language.rawValue, forKey: "language") }
         // The answers of the user are not in the sound of the Mac, so nobody there has this name. The names of products look like names of people.
         let user = NSFullUserName(), names = [user, user.applyingTransform(.toLatin, reverse: false) ?? ""].flatMap { $0.split(separator: " ").map(String.init) }
         transcript = Transcript(folder: texts, ignoring: names + TermList().all) { String(localized: "Voice \($0)") }
@@ -326,6 +341,16 @@ import TranslationLlama
         if isOutdated { await closeEngines() }
         let engines = if let engines { engines } else { try await load() }
         self.engines = engines
+        await splitting?.value  // Its answers are in the language of the last run.
+        await backlog?.value
+        var given: Language?
+        while given != language {  // It may change meanwhile.
+            let next = language
+            given = next
+            await engines.translator.translate(into: next)
+            if lastLanguage != next { lastLanguage = next; await transcript.changeLanguage() }
+        }
+        // Nothing may wait between these two and `state = .running`: `stop` and `close` would not be noticed.
         try Task.checkCancellation()
         guard isWanted else { return }  // Turned off while the models were loaded.
         let pid = pid_t(UserDefaults.standard.integer(forKey: "pid"))

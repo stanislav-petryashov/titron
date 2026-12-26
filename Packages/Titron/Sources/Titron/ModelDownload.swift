@@ -12,7 +12,7 @@ import SwiftUI
     /// Bytes of each model on disk.
     private(set) var sizes: [Model: Int] = [:]
     private let root: URL
-    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored private let freeSpace: (@MainActor () -> Int)?
     /// The choice of the user. It differs from `usable` only while the other translator is downloaded or its download has failed.
     let translator: Model

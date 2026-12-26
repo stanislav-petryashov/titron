@@ -118,6 +118,32 @@ private var question: Phrase { var phrase = phrase(0, "Is it ready? Yes it is.",
     #expect(try folder.text() == "00  Voice 1\nA\none two three four five\n\n05  Voice 2\nB\nsix seven eight\n\n")
 }
 
+@Test(arguments: [false, true]) func aChangeOfTheLanguageKeepsTheOldPhrasesApart(changes: Bool) async throws {
+    let folder = Folder(), transcript = Transcript(folder: folder.url)
+    defer { folder.remove() }
+    try await transcript.add(phrase(0, "one two three four five six seven eight", at: 0, "RU"))
+    if changes { await transcript.changeLanguage() }
+    await transcript.heard([turn(1, 0, 3), turn(2, 3, 8)])
+    #expect(await transcript.splits().isEmpty == changes)
+    try await transcript.add(phrase(1, "nine ten eleven twelve thirteen fourteen", at: 9, "ES"))
+    await transcript.heard([turn(1, 9, 12), turn(2, 12, 15)])
+    let split = try #require(await transcript.splits().first)
+    #expect(split.english == ["nine ten eleven", "twelve thirteen fourteen"])
+    #expect(split.previous == (changes ? [] : [Exchange(english: "one two three four five six seven eight", translation: "RU")]))
+    #expect(try folder.files.count == 1)
+}
+
+@Test func anAnswerInTheOldLanguageComesTooLate() async throws {
+    let folder = Folder(), transcript = Transcript(folder: folder.url)
+    defer { folder.remove() }
+    try await transcript.add(phrase(0, "one two three four five six seven eight", at: 0, "RU"))
+    await transcript.heard([turn(1, 0, 3), turn(2, 3, 8)])
+    let split = try #require(await transcript.splits().first), before = try folder.text()
+    await transcript.changeLanguage()
+    await transcript.split(split, into: ["A", "B"])
+    #expect(try folder.text() == before)
+}
+
 @Test func whatCannotBeSplitStaysWhole() async throws {
     let folder = Folder(), transcript = Transcript(folder: folder.url)
     defer { folder.remove() }
