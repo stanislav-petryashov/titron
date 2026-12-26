@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review settings: https://docs.coderabbit.ai/reference/configuration
+language: en-US
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  # The free OSS quota is about one review an hour: outside contributors' pull requests are reviewed automatically; the
+  # maintainer's are not and ask for a review with a "@coderabbitai review" comment. No re-review on every push.
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: false
+    ignore_usernames:
+      - stanislav-petryashov
+  path_filters:
+    - "!docs/images/**"
+    - "!**/*.icns"
+    - "!Packages/Titron/Resources/ThirdPartyLicenses.txt"
+  path_instructions:
+    - path: "Packages/Titron/Sources/AudioCapture/**"
+      instructions: "Code that runs in the Core Audio callback must not allocate, take locks, use Swift Concurrency or log; it only copies into the preallocated ring buffer (one writer, one reader, indices on Atomic). Sound is never lost silently: an overflow raises the loss counter and leaves a gap in startSample. Raw sound is never written to disk."
+    - path: "Packages/Titron/Sources/TitronCore/**"
+      instructions: "No imports of model libraries (audiocpp, llama) or of the targets that wrap them: engines are reached only through the protocols in Engines.swift. The final translation goes before drafts and is never dropped; a response with an outdated phrase revision is dropped. A transcript entry that the user has edited, and a file that the user has renamed or deleted, must be left alone. Model files keep a pinned revision, size and SHA-256."
+    - path: "Packages/Titron/Sources/{Titron,TitronCore,AudioCapture,SpeechAudioCpp,TranslationLlama}/**"
+      instructions: "No telemetry. The text of speech and of translations must not get into logs or error messages, and raw sound must not be written to disk."
+    - path: "Packages/Titron/Sources/Titron/**"
+      instructions: "Only Session.swift and MyWords.swift know the concrete engines (SpeechAudioCpp, TranslationLlama); views and settings do not import them. Every text of the interface has a Russian translation in Localization/ru.lproj/Localizable.strings. Every control has an accessible name; animations respect Reduce Motion, colours respect Increase Contrast and Reduce Transparency."
+    - path: "Packages/Titron/Localization/ru.lproj/**"
+      instructions: "Every value keeps the placeholders of its English key. Cyrillic is expected here."
+    - path: "Packages/Titron/Tests/**"
+      instructions: "Tests need no models, live sound or system permissions: engines are stubs. Russian text is allowed as test data."
+    - path: "{scripts,.github/workflows}/**"
+      instructions: "Downloaded binaries are pinned by version and SHA-256, GitHub Actions by commit hash. Signing keys and certificates never get into the repository or the output."
+    - path: "README*.md"
+      instructions: "README.md and README.ru.md say the same and change together."
