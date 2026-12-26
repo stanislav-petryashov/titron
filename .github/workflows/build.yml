@@ -39,5 +39,6 @@ jobs:
         with:
           name: Titron-unreleased
           path: .build/Titron-*.dmg
+          include-hidden-files: true  # .build
           if-no-files-found: error
           retention-days: 14
