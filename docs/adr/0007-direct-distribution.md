@@ -10,4 +10,4 @@ Status: accepted, 24.12.2026
 
 **Consequences.** Without a paid Developer ID users will see a Gatekeeper warning. A decision is needed by stage 10. Closed derived versions are forbidden. The models keep their licences; check the Yandex-8B terms before the release.
 
-**State on 26.12.2026.** The versions up to 0.3.0 are released without a Developer ID and without the hardened runtime, both are open questions ([PROGRESS.md](../PROGRESS.md#release)). Titron does not type text into other apps.
+**State on 26.12.2026.** The versions up to 0.3.0 are released without a Developer ID and without the hardened runtime, both are open questions. Titron does not type text into other apps.

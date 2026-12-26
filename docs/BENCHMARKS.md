@@ -56,7 +56,7 @@ MacBook Pro M5 Pro, 48 GB, macOS 27.3, on battery, release build, E4B, saving of
 
 ## Scenario runs (25.12.2026)
 
-Conditions and findings: [SCENARIOS.md](SCENARIOS.md). The testers polled the text of the window every 0.4–1 s and did not subtract the start of the player, so the delays are upper estimates, not the pipeline's own latency.
+MacBook Pro M5 Pro, macOS 27.3.1, commit `2f2cb9a`, the E4B translator, one run of each scenario. The other people were synthetic voices played on the Mac, except two real podcasts and a short FaceTime call. The testers polled the text of the window every 0.4–1 s and did not subtract the start of the player, so the delays are upper estimates, not the pipeline's own latency.
 
 | What | Result |
 |---|---|

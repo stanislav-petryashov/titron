@@ -6,3 +6,7 @@
 .signing/
 Packages/Titron/Frameworks/
 benchmarks/
+docs/superpowers/
+docs/PROGRESS.md
+docs/DECISIONS.md
+docs/SCENARIOS.md
