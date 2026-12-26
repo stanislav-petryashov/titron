@@ -11,7 +11,9 @@ Updated 26.12.2026. Moving to the next stage requires the user's explicit consen
 | 9. Sleep, memory, stability | done, except the checks below |
 | 10. Release | version 0.2.0 is on GitHub, the first one that updates itself, not notarized |
 
-**Next step:** a real group call, then the open questions of the release.
+**Next step:** version 0.3.0 with the reviewed interface is ready on the branch `interface-review` ([design](superpowers/specs/2026-12-26-interface-review-design.md)): the number of the version, the merge and the release are for the user to decide. Then a real group call and the open questions of the release.
+
+On 26.12.2026 a copy with another bundle ID and cloned models went through the states of the menu, the window and the settings on this Mac, with synthetic speech: the first download with a pause and a refusal, the second translator, a choice during the start, the failures with their buttons, a taken hot key, a transcript that cannot be written, saving turned on in the middle of a call.
 
 ## Release
 
@@ -32,7 +34,7 @@ Open: Developer ID or not, the hardened runtime, texts for contributors and for 
 - **Hardware:** a Mac with 16 GB, M1–M4, macOS 26, AirPods and other outputs, a second display.
 - **Calls:** a group call in Zoom, Teams, Meet or a browser: the borders of the files, the voices together with the microphone, saving turned on in the middle of a call, people who interrupt each other, whether the others see the subtitles. Zoom and browsers may hide the microphone behind their own device, then the user's words are not saved.
 - **Failures:** a full disk, a GPU failure, a broken microphone, a lost connection during a download, a full download on a clean Mac.
-- **Updates:** a release from GitHub, the audio permission after an update, an update during a translation, the line in the menu on the screen, the question at the second launch.
+- **Updates:** a release from GitHub, the audio permission after an update, an update during a translation, the windows of Sparkle after a click on "Update to…".
 - **Interface:** see [DESIGN.md](DESIGN.md). In the voice line also more than two voices, the large text and VoiceOver.
 - **Quality:** the translation was judged by models, not by people. A sheet of 24 phrases for a person: `benchmarks/stage05/results/blind.html`.
 

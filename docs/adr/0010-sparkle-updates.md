@@ -14,4 +14,6 @@ Status: accepted by the user, 26.12.2026.
 - `releases/latest` skips pre-releases, so only an ordinary release reaches the users.
 - 0.1.0 has no Sparkle: the version after it is installed by hand.
 - `XPCServices` are deleted from the framework: they are only for apps in the sandbox.
-- A second kind of network request: the check for updates, only after the user agrees.
+- A second kind of network request: the check for updates, once a day.
+
+**Changed on 26.12.2026 by the user.** At first Sparkle asked at the second launch whether to look for updates. Now Titron always looks for them, without a question and without a switch. It still downloads and installs only after a click.

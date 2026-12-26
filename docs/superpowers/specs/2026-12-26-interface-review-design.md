@@ -28,7 +28,7 @@ The rules of [AGENTS.md](../../../AGENTS.md). The controls are the system ones, 
 
 ### Menu
 
-Order: problem lines, the translation, a separator, "Sound from Apps" and "Subtitles", a separator, "Save Transcripts" and "Open Transcripts Folder", a separator, "Update to 0.3.0…", "Settings…", "Quit Titron". The last three are one group.
+Order: "Update to 0.3.0…" with a separator under it (moved to the top by the user on 26.12.2026), problem lines, the translation, a separator, "Sound from Apps" and "Subtitles", a separator, "Save Transcripts" and "Open Transcripts Folder", a separator, "Settings…", "Quit Titron". The last two are one group.
 
 - "Saving transcript" and "Saving transcript and your words" go: the tick says it. The label of the menu bar icon for VoiceOver keeps the state and the problem, without the two lines about saving.
 - A problem is one item: the action, and under it the reason as a second `Text`, as the status line does now.

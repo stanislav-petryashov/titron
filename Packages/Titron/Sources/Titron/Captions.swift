@@ -96,7 +96,7 @@ private struct RussianColumn: View {
                     .background(alignment: .leading) {
                         // While one person speaks, the line goes on through the gap: it reaches under the round end of the line above.
                         if showsSpeakers {
-                            VoiceLine(speaker: speakers[phrase.id]).padding(.bottom, 4).padding(.top, goesOn(phrase) ? -gap - 8 : 4).offset(x: -12)
+                            VoiceLine(speaker: speakers[phrase.id], tones: tones).padding(.bottom, 4).padding(.top, goesOn(phrase) ? -gap - 8 : 4).offset(x: -12)
                         }
                     }
                 }
@@ -157,13 +157,16 @@ private struct RussianColumn: View {
 
 /// In the free margin left of a phrase, so the text never moves. One colour for a phrase, nothing until the voice is known.
 private struct VoiceLine: View {
-    let speaker: Transcript.Speaker?
+    let speaker: Transcript.Speaker?, tones: Tones
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Away from the blue of the English. Each has at least 7:1 on the ground of the window.
+    @Environment(\.colorSchemeContrast) private var contrast
+    /// Away from the blue of the English.
     private static let colors: [Color] = [0xF0A030, 0x35C9A0, 0xE08BC0, 0xE6D75A, 0xB49CF5, 0xF58A78, 0x9BD14B, 0xD9DEE5].map(Tones.color)
 
     var body: some View {
-        Capsule().fill(speaker.map { Self.colors[($0.number - 1) % Self.colors.count] } ?? .clear)
+        // Quieter than the text, but at least 3:1. Mixed with the ground and not transparent: the lines of one person overlap.
+        let strength = contrast == .increased ? 1 : 0.6
+        Capsule().fill(speaker.map { tones.background.mix(with: Self.colors[($0.number - 1) % Self.colors.count], by: strength, in: .device) } ?? .clear)
             .frame(width: 3)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: speaker)
             .accessibilityElement()

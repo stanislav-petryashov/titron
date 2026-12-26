@@ -34,7 +34,7 @@ Only the user changes the size of the window. Until 25.12.2026 the column began 
 
 **Layout switch.** The window fades out in 0.12 s and fades in in 0.12 s at the saved position of the other layout. With "Reduce Motion" it switches at once.
 
-**Edge handle.** White, 3 pt thick, 5 pt from the edge. Pointer nearby: 36 pt, 50%. The window is being resized: 56 pt, 95%. At the size limit the handle takes the whole edge minus 44 pt. In a corner there is an arc instead.
+**Edge handle.** White, 3 pt thick, 5 pt from the edge. Pointer nearby: 36 pt, 50%. The window is being resized: 56 pt, 95%. In a corner there is an arc instead.
 
 **The edge is grabbed** in a strip 12 pt inward from the border, 28 pt at a corner. The system grab zone is narrow, and window dragging started right past it.
 
@@ -64,7 +64,7 @@ The spacing between Russian letters is +0.2 pt, both languages have the medium w
 
 A previous phrase differs only in tone: the size, the weight and the line breaks are the same.
 
-**Terms** from the list stay in English and are set in bold: white in both the current and the previous phrases, in the tail with the tone of the tail. The default list: `TitronCore/BuiltInTerms.swift`.
+**Terms** from the list stay in English and look like the words around them. The default list: `TitronCore/BuiltInTerms.swift`.
 
 **The bar from top to bottom:** Russian phrases with a gap of 12, a gap of 4, the English of the current phrase exactly two lines high, the bottom margin.
 
@@ -96,7 +96,7 @@ In the bar the English text shows the original of the phrase whose English text 
 
 **Reduce Motion** (`accessibilityReduceMotion`): the rises and the return after scrolling back are instant.
 
-**Who is speaking.** No names: they are only in the file. While transcripts are saved and the voice model is on the disk, each phrase has a line 3 pt wide in the left margin, 9 pt from the text, so the text never moves. It is white 22% until the voice is known, then takes its colour in 0.4 s: at the first pause of the speaker, also while the phrase is still being said, if at least 1 s of it is known ([calculation](BENCHMARKS.md)). There is no item for it in the menu. While one voice speaks, the line goes on through the gap between phrases; a break and a new colour mean another person, so the change is seen without the colour too. A phrase always has one colour: of the person who said most of its words, and while it is still being said, of the first one heard in it for 1 s. So the colour may change once, when the phrase ends. In the file such a phrase is split between the people. Eight colours away from the blue of the English, each at least 7:1 on the ground of the window. For VoiceOver the line has the name from the file. Rejected: the name above the phrase, which took the place of a third short phrase in the bar, a line for each phrase, a line with a number, a tinted ground, a line of several colours in one phrase: it could not be read.
+**Who is speaking.** No names: they are only in the file. While transcripts are saved and the voice model is on the disk, each phrase has a line 3 pt wide in the left margin, 9 pt from the text, so the text never moves. Its place is empty until the voice is known, then its colour appears in 0.4 s: at the first pause of the speaker, also while the phrase is still being said, if at least 1 s of it is known ([calculation](BENCHMARKS.md)). There is no item for it in the menu. While one voice speaks, the line goes on through the gap between phrases; a break and a new colour mean another person, so the change is seen without the colour too. A phrase always has one colour: of the person who said most of its words, and while it is still being said, of the first one heard in it for 1 s. So the colour may change once, when the phrase ends. In the file such a phrase is split between the people. Eight colours away from the blue of the English, at 60% over the ground so that they do not draw the eye from the text: each at least 3.4:1, the norm is 3 (calculated). With "Increase Contrast" they are at 100%. The colour is mixed with the ground, because the lines of one person overlap and transparent ones would show the seams. For VoiceOver the line has the name from the file. Rejected: the name above the phrase, which took the place of a third short phrase in the bar, a line for each phrase, a line with a number, a tinted ground, a line of several colours in one phrase: it could not be read.
 
 **Appearing and silence.** The window appears in 150 ms with the first text and fades in 400 ms after 60 s without new words, or after 5 minutes while something plays, as during a call: this way the other person's question stays visible while the user answers. After that the window is removed from the screen. The next word brings it back with the old phrases; after 10 minutes without words, as in the transcripts, they are gone. The window can be dragged by any point.
 
@@ -116,22 +116,23 @@ The menu holds what is needed during a call or a video. What is chosen once is i
 
 | Item | When | Disabled |
 |---|---|---|
-| "Downloading models", "Checking files" or "Download interrupted" | a download is running or it failed. The percentage is only in the settings: SwiftUI makes an open menu anew with every change of what it shows | always |
-| status line, with a second line of detail under it | only when it tells something new: starting, "No sound", an error, saving the transcript. Whether the translation is on or not is seen from the next item | always |
+| "Update to 0.3.0…", a separator under it | a newer version was found and not skipped, also after a restart. A check in the background opens no window: it could cover a call | |
+| "Download Models…", "Downloading Models…", "Checking Files…" or "Download Interrupted…" | not everything wanted is on the disk. Opens the settings. The percentage is only there: SwiftUI makes an open menu anew with every change of what it shows | |
 | "Allow Audio Recording" | no sound or no access, see "App states" | |
-| "Allow Microphone" | the user's words are saved, but there is no access to the microphone | |
-| "Turn On Translation" or "Turn Off Translation". ⌃⌘M, works in any app | always. Without the models the menu item opens the settings with the download | while the models are being loaded into memory |
-| "⌃⌘M is taken by another app" | another program has registered the keys for itself alone. If it only shares them, both get the press, and macOS does not tell | always |
-| "Audio Source". Inside: the line "Untick an app to leave it out" and the open apps with icons, a tick means Titron hears the app | always | |
+| "Allow Microphone", under it "Your words are not saved" | the user's words are saved, but there is no access to the microphone | |
+| "Your words are not saved", under it "The microphone does not work" | the microphone fails, Titron tries again every 10 s | always |
+| "The transcript is not saved", under it "Can’t write the file. Open the folder" | the disk did not take an entry | |
+| "Turn On Translation", "Turn Off Translation" or "Try Again" after a failure. ⌃⌘M, works in any app | there is something to translate with | while the models are being loaded into memory |
+| "Sound from Apps". Inside: the open apps with icons, a tick means Titron hears the app | always | |
 | "Subtitles". Inside: "Bar" and "Column" with a drawing and a check mark, the text size and "English Text" | always | |
 | "Save Transcripts", a tick | always. Turned on in the middle of a conversation, it also saves the finished phrases that are still in the window ([ARCHITECTURE.md](ARCHITECTURE.md)) | |
 | "Open Transcripts Folder" | saving is on or the `~/Titron` folder exists | |
-| "Update Available…" | a new version was found and not skipped. A check in the background opens no window: it could cover a call | |
 | "Settings…" ⌘, | always | |
 | "Quit Titron" ⌘Q | always | |
 
+- **One line for a problem and its way out.** The title is the action, the reason stands under it. What goes well is not told: whether the translation is on is seen from its item. If another program has registered ⌃⌘M for itself alone, that stands under the item of the translation; if it only shares the keys, both get the press, and macOS does not tell.
 - **A system menu, not a panel.** The [HIG](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar) advises showing a menu on a click on the icon, and the same menu opens with a right click on the subtitles. That is why the subtitle layout stayed in the menu.
-- **The items have no icons**, except the apps in the list of audio sources and the two window layouts, where the drawing is the same as on the window itself: the [HIG since June 2026](https://developer.apple.com/design/human-interface-guidelines/menus) asks to use them rarely.
+- **The items have no icons**, except the apps in the list of apps and the two window layouts, where the drawing is the same as on the window itself: the [HIG since June 2026](https://developer.apple.com/design/human-interface-guidelines/menus) asks to use them rarely.
 - **A tick, not a switch.** In a system menu a `Toggle` is a tick; the sliding switch exists only in windows. An unticked app stays in the list after it quits and stays unticked until the user ticks it. A new app is heard. The change is applied with a gap of 0.1 s, the subtitles stay on the screen.
 - **There is no "One App Only".** Removed 25.12.2026 by the user as a complication: two ways to say the same thing in one menu.
 - **Titron does not ask which of two sounding apps to leave out**. A notification and a paused player also count as sounding, and the second sound mostly comes in the middle of a call, when there is no time to answer. Music apps are not left out by themselves: an audiobook may play there.
@@ -145,26 +146,28 @@ The choice is stored in `UserDefaults` (`leftOut`, `translator`, `savesText`, `s
 
 `Window("Titron Settings", id: "settings")`, width 540 pt, one screen with no tabs, a `Form` in the `.grouped` style. It is as high as its content, and scrolls when the screen is lower. The `Settings` scene was not used: according to [Steinberger's article](https://steipete.me/posts/2025/showing-settings-from-macos-menu-bar-items/) it opens unreliably from an app with no Dock icon.
 
-**"Translation":** "More Accurate" and "Lighter" with the cost of the choice and the mark "recommended for this Mac", under them "Speech Recognition", which is always required, and "Telling Voices Apart", which shows who is speaking: the translation does not wait for it. The recommendation: "More Accurate" from 16 GB of memory, "Lighter" below that; it is also what is selected at the first launch. The numbers are from the [benchmarks](BENCHMARKS.md), Macs with 8 and 16 GB were not tested.
+**"Translation":** "More Accurate" and "Lighter", each with the name of its model, which the user wants to know before the download, the cost of the choice and the mark "recommended for this Mac". The recommendation: "More Accurate" from 16 GB of memory, "Lighter" below that; it is also what is selected at the first launch. The numbers are from the [benchmarks](BENCHMARKS.md), Macs with 8 and 16 GB were not tested. Only a translator that can be switched to at once has a radio button, and the button is on at the one that works now. A click on the other row does nothing.
 
-| Model state | Line | Button |
+| The other translator on the disk | Line | Buttons |
 |---|---|---|
-| running or ready | "In use, 5.1 GB on disk" | none |
-| extra | "Not in use, 3.2 GB on disk" | "Delete…" with a confirmation |
-| partly downloaded and not selected | "Downloaded 1.1 of 3.2 GB" | "Delete…" |
-| not downloaded | "Not downloaded, 3.2 GB". Selecting it starts the download at once | "Download" in the row "All Models", if selected |
-| download | "Downloading, 1.1 of 3.2 GB. All models in about 12 min" and a progress bar, then "Checking files" | "Pause" |
-| failure | the reason in red. After a lost connection the download goes on by itself; a damaged file is deleted, and the button downloads it anew | "Try Again" |
+| nothing | none | "Download 3.2 GB" |
+| being downloaded | "Downloading, 1.1 of 3.2 GB, about 7 min left. The translation switches by itself." and a progress bar | "Pause" |
+| being checked | "Checking files" | none |
+| a part | "Downloaded 1.1 of 3.2 GB" | "Delete…", "Continue" |
+| the download failed | the reason in red. After a lost connection the download goes on by itself; a damaged file is deleted, and the button downloads it anew | "Try Again" with "Delete…", or with "Cancel" when nothing is on the disk |
+| all | none, a radio button | "Delete…" with a confirmation |
 
-The progress bar, the button and the failure reason stand at the model that is being downloaded: first the speech recognition, then the translator, then the voices. A size below 1 GB is shown with hundredths: "0.22 of 0.27 GB". The time left follows the speed of the last 30 s, is for all the models together and is absent in the first 5 s.
+A size below 1 GB is shown with hundredths: "0.22 of 0.27 GB". The time left follows the speed of the last 30 s and is absent in the first 5 s.
 
-While the selected model is being downloaded, the translation runs on the former one, also after it is turned off and on or Titron is opened again, and switches to the new one by itself. These cannot be deleted: the speech recognition, the voices, the selected model, the model in memory, and the last working one until the new one is downloaded.
+**The rule of the choice.** While the other translator is downloaded, the former one works, also after the translation is turned off and on or Titron is opened again, and the switch happens by itself. The stored choice differs from the working translator only while that download runs or has failed. "Pause", "Cancel" and "Delete…" return it, and so does a launch without a running download: 0.2.0 left such a choice after "Pause". The working translator and the one in memory cannot be deleted. A translator can be chosen while the translation starts: it is applied after the start, so the window says "Starting translation" twice. Checked on 26.12.2026 by six choices during the start.
 
-**"Terms":** "Words Kept in English", how many of them are in the list, and the "Edit" button. It opens a 440 × 520 pt sheet that says the list does not help the speech recognition, with one text field: the whole list, one term per line, so that it can be copied to a chat and pasted back. Commas also separate terms; bullets, numbers and quotes around a term are dropped. "Save" takes the text as the whole list: a built-in term that is not in it is removed. "Restore Built-In Terms" adds the missing ones to the text. A term: from 3 to 40 characters, no more than 5 words, letters, digits and `. + # / & - _`, because it goes into the request to the translator. While something does not fit, nothing is saved, and the wrong terms are named in red. The changes take effect from the next phrase and are stored in `termsAdded` and `termsRemoved`.
+When only the voices are missing, for example after an update, the row "Download Models" of the first launch stands under the translators.
 
-**"Transcripts":** "Save to File", "Include My Words" (disabled without the first), a line about the unavailable microphone with a button, the folder with the "Show in Finder" button.
+**"Keep in English"** in the same section: how many words are in the list, two examples, and the "Edit…" button. It opens a 440 × 520 pt sheet that says the list does not help Titron hear the words, with one text field: the whole list, one term per line, so that it can be copied to a chat and pasted back. Commas also separate terms; bullets, numbers and quotes around a term are dropped. "Save" takes the text as the whole list: a built-in term that is not in it is removed. "Restore Built-In Terms" is seen only while a built-in one is missing and adds the missing ones to the text. A term: from 3 to 40 characters, no more than 5 words, letters, digits and `. + # / & - _`, because it goes into the request to the translator. While something does not fit, nothing is saved, and the wrong terms are named in red. The changes take effect from the next phrase and are stored in `termsAdded` and `termsRemoved`.
 
-**"Updates":** the switch "Check Automatically", the version and the button "Check Now". The switch shows the answer to the question of Sparkle at the second launch. The windows of the update itself are the standard ones of Sparkle ([ADR 10](adr/0010-sparkle-updates.md)).
+**"Transcripts":** "Save to File" with the folder, "Include Your Words" (disabled without the first), a line about the unavailable microphone with a button. The menu opens the folder.
+
+**The version** with "Check Now", or "Update to 0.3.0…" while a newer one is known. Titron always looks for new versions once a day and does not ask about it. The windows of the update itself are the standard ones of Sparkle ([ADR 10](adr/0010-sparkle-updates.md)).
 
 ## Interface language
 
@@ -174,32 +177,40 @@ The texts in the code are English, and they are also the keys. The translation: 
 
 ## First launch
 
-There is no separate window. While there are no models, the settings window opens at launch. Its first section tells what Titron does, that the translation starts by itself after the download, and shows the icon to look for in the menu bar; it is gone when the translator is on the disk. Below it the recommended translator is selected, the row "All Models" tells how much is left to download and has the "Download" button, the number follows the choice. Under the "Translation" section there is a caption: "Audio is processed on this Mac and is never sent anywhere. The models are downloaded once, after that no internet is needed."
+There is no separate window. While there is nothing to translate with, the settings window opens at launch and has only what leads to the first subtitles: what Titron does, the two translators with radio buttons, one row "Download Models" for all the models and a caption about the permission and the icon in the menu bar. Terms, transcripts and the version appear with the first translation.
 
-Before the first model is downloaded, choosing a translator does not start the download; later it starts at once. The progress bar, "Pause", "Try Again" and the error texts are the same as at the model line in the settings. Free space: `volumeAvailableCapacityForImportantUsageKey`. Closing the window does not stop the download.
+| State | Row | Button |
+|---|---|---|
+| not started | "Download Models", "5.6 GB, once: the translation, GigaAM v4 for speech recognition, Nemotron 3 to tell voices apart". The size follows the choice | "Download" |
+| paused | "Download Models", "4.5 GB left" | "Download" |
+| running | "Downloading Models", "1.1 of 5.6 GB, about 12 min left" and a progress bar | "Pause" |
+| checking | "Checking files" | none |
+| failed | "Downloading Models" and the reason in red | "Try Again" |
 
-When the models are downloaded, the translation turns on by itself, as at every launch, and at this moment macOS asks for the audio recording permission. A denied access is visible in the subtitle window (the "App states" section): the app cannot read the permission status, so there is no "Access allowed" line.
+Choosing a translator does not start the download; during it the download goes over to the other model. Free space: `volumeAvailableCapacityForImportantUsageKey`. Closing the window does not stop the download.
+
+When the translator and the speech recognition are on the disk, the translation turns on by itself, as at every launch, without waiting for the voices, and at this moment macOS asks for the audio recording permission. A denied access is visible in the subtitle window (the "App states" section): the app cannot read the permission status, so there is no "Access allowed" line.
 
 ## App states
 
-| State | When | Icon | Menu line | Subtitle window | Way out |
-|---|---|---|---|---|---|
-| no models | nothing to translate with | outline | empty | hidden | "Turn On Translation" opens the settings with the download |
-| download | it is running or failed | outline | "Downloading models", then "Checking files"; on failure "Download interrupted" and an exclamation mark | hidden or the former translation | wait or "Pause" |
-| loading | the models are being read into memory | outline | "Starting translation" | "Starting translation", a small `ProgressView` | by itself |
-| translating | the translation is on | filled | empty; when saving, "Saving transcript", "Saving transcript and your words" or "Saving transcript without your words: no microphone access" or "…: the microphone does not work", then Titron tries again every 10 s. A write error: "The transcript is not saved: can’t write the file" and an exclamation mark | two lines, see below: "Waiting for sound from apps", from the first sound "Listening to apps", from the first words the subtitles | "Turn Off Translation" |
-| no sound | something has been playing for 15 s, the volume is exactly 0 and there has been no sound yet | exclamation mark | "No sound" | two lines, see below: "No sound from apps", then "Already playing? Allow access to sound." (with an unticked app: "Already playing? Tick the app in Audio Source or allow access to sound.") and the "Open Settings" button. | by itself at the first sound |
-| no access | `CaptureError`, `AudioHardwareError` | exclamation mark | "Can’t connect to the sound of the Mac" | the same title and "Click Try Again. If that doesn’t help, check that Titron is on under System Audio Recording Only." The "Open Settings" and "Try Again" buttons | "Try Again" |
-| failed | the models did not start | exclamation mark | "Can’t start the translation" | the same title, "The speech recognition or translation model failed. Click Try Again. If that doesn’t help, choose the other translation in Titron’s settings." The "Try Again" button | "Try Again" |
-| stopped | the user stopped it | outline | empty | "Translation is off" for 2 s, then it fades | "Turn On Translation" |
+| State | When | Icon | Menu | Subtitle window |
+|---|---|---|---|---|
+| no models | nothing to translate with | outline | "Download Models…", no item for the translation | hidden |
+| download | it is running or failed | outline, with an exclamation mark after a failure | "Downloading Models…", "Checking Files…" or "Download Interrupted…" | hidden or the former translation |
+| loading | the models are being read into memory | outline | "Turn On Translation", under it "Starting translation" | "Starting translation", a small `ProgressView` |
+| translating | the translation is on | filled, with an exclamation mark when the transcript cannot be written | "Turn Off Translation" and what of the transcript is not saved | the first message, see below, then the subtitles |
+| no sound | something has been playing for 15 s, the volume is exactly 0 and there has been no sound yet | exclamation mark | "Allow Audio Recording", under it "Titron can’t hear the apps" | "Titron can’t hear the apps", "If something is playing, allow audio recording." (with an unticked app: "… or tick the app in Sound from Apps.") and "Allow Audio Recording". Goes by itself at the first sound |
+| no access | `CaptureError`, `AudioHardwareError` | exclamation mark | "Allow Audio Recording", under it "Can’t connect to the sound of the Mac" | the same reason, "If trying again doesn’t help, turn on Titron under System Audio Recording Only.", "Try Again" and "Allow Audio Recording" |
+| failed | the models did not start | exclamation mark | "Try Again", under it "Can’t start the translation" | the same reason, "If trying again doesn’t help, choose the other translation.", "Try Again" and "Titron Settings" |
+| stopped | the user stopped it | outline | "Turn On Translation" | "Translation is off" for 2 s, then it fades |
 
-**Two lines about the sound.** Until the first words the window shows where the sound comes from, so that nobody starts to talk to it. A speaker (`speaker.wave.3.fill`) stands beside the title, and its waves follow the loudness of the Mac. While Titron waits, the waves run one after another, with "Reduce Motion" they stand still. Under it are a crossed-out microphone and "Your voice is not translated". The text does not say that the microphone is off: during a call Titron may save the user's words. Without words the window fades after a minute.
+**The first message.** Until the first words the window says "Waiting for English speech" and under it "Your voice is not translated", so that nobody starts to talk to it. A speaker (`speaker.wave.3.fill`) stands beside the title. Its waves run one after another until the first sound, with "Reduce Motion" they stand still, then they follow the loudness of the Mac. The text does not say that the microphone is off: during a call Titron may save the user's words. Without words the window fades after a minute.
 
 A failed translation of one phrase is not shown: the last draft remains. The messages about no access and a failure do not fade with time; the one about no sound fades together with the window after a minute but stays in the menu while something plays.
 
 ## Accessibility
 
-- **VoiceOver.** The subtitle window: the "Titron Subtitles" group, each phrase is static text. Updates are not announced, so as not to interrupt the sound of the call. Messages with a button are announced once (`AccessibilityNotification.Announcement`). The menu bar icon: "Titron" and the status line.
+- **VoiceOver.** The subtitle window: the "Titron Subtitles" group, each phrase is static text. Updates are not announced, so as not to interrupt the sound of the call. Messages with a button are announced once (`AccessibilityNotification.Announcement`). The menu bar icon: "Titron", the state of the translation and what of the transcript is not saved.
 - **Keyboard.** All actions are in the menu. The subtitle window cannot be moved with the keyboard.
 - **Increase Contrast.** Background `#000000` 100%, tones `#FFFFFF`, `#E1E6EC`, `#C8D1DC`, English `#B9DDF8`, the icon and the handle are brighter.
 - **Reduce Transparency.** Background `#121820` 100%.
@@ -236,4 +247,4 @@ A failed translation of one phrase is not shown: the last draft remains. The mes
 - Denied audio access: the 15 s threshold was chosen without a measurement, the link to the settings section was not opened.
 - A download with no network, a damaged file and the whole first launch to the end on a clean Mac.
 - The 5 minutes until the fade on a real call.
-- The short menu and the settings window on the screen: the set of items, both languages and the look of the window were checked in a copy of the app without showing it on the screen. "Settings…", ⌘, and deletion through the confirmation were not clicked.
+- "Settings…" and "Quit Titron" by their keys, "Your words are not saved" with a broken microphone, the message about the denied access itself: it was made with a program that has no sound.

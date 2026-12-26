@@ -11,7 +11,7 @@ English | [Русский](README.ru.md)
 
 [![Build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml)
 
-**[Download for macOS](../../releases)**
+**[Download for macOS](../../releases/latest)**
 
 <img src="docs/images/call.webp" width="860" alt="A group call with a subtitle window under it: two phrases in Russian with the English text below each">
 
@@ -92,7 +92,7 @@ can we fix them today.
 
 ## Install
 
-1. Download the DMG from [Releases](../../releases), open it and drag Titron to Applications.
+1. Download the DMG from the [latest release](../../releases/latest), open it and drag Titron to Applications.
 2. Open Titron. macOS will say that it cannot check the app: this version is not notarized by Apple.
 3. Open System Settings, Privacy & Security, scroll down to Security and click Open Anyway. The button is there for about an hour after the first try.
 4. In the settings of Titron click Download. The translation starts by itself when the models are ready.
@@ -100,7 +100,7 @@ can we fix them today.
 
 Titron has no icon in the Dock, look for it in the menu bar.
 
-Titron finds new versions itself: at the second launch it asks whether to look for them, and **Check Now** is in the settings. Version 0.1.0 cannot do this, replace it by hand.
+Titron looks for new versions once a day and shows **Update to…** at the top of the menu when there is one. It installs nothing without your click. Version 0.1.0 cannot do this, replace it by hand.
 
 To check the download, compare the output of `shasum -a 256 Titron-*.dmg` with the number in the release notes.
 
@@ -108,8 +108,8 @@ To check the download, compare the output of `shasum -a 256 Titron-*.dmg` with t
 
 - <kbd>⌃</kbd><kbd>⌘</kbd><kbd>M</kbd> turns the translation on and off in any app.
 - Drag the subtitles by any place, pull an edge to change the size, scroll to see earlier words. A right click opens the menu.
-- **Audio Source** in the menu: untick the apps you do not want to hear, such as a music player.
-- **Save Transcripts** in the menu: the files go to the folder `Titron` in your home folder, and the voices get their colours. Turned on during a conversation, it also saves the phrases that are still in the window. **Include My Words** in the settings adds what you say in calls. Ask the others before you record what they say.
+- **Sound from Apps** in the menu: untick the apps you do not want to hear, such as a music player.
+- **Save Transcripts** in the menu: the files go to the folder `Titron` in your home folder, and the voices get their colours. Turned on during a conversation, it also saves the phrases that are still in the window. **Include Your Words** in the settings adds what you say in calls. Ask the others before you record what they say.
 - The subtitle window is hidden from screen sharing. The menu and the settings are not. Check it in your call app before you rely on it.
 
 ## Limits
@@ -120,7 +120,7 @@ To check the download, compare the output of `shasum -a 256 Titron-*.dmg` with t
 
 ## Privacy
 
-Titron uses the network for two things: it downloads the models from Hugging Face, a site where AI models are published, and looks for its new versions on GitHub, by itself only if you agreed. The sound stays in memory. Text goes to the disk only when you turn the transcripts on, in files that other users of the Mac cannot read.
+Titron uses the network for two things: it downloads the models from Hugging Face, a site where AI models are published, and once a day looks for its new versions on GitHub. The daily check cannot be turned off. The sound stays in memory. Text goes to the disk only when you turn the transcripts on, in files that other users of the Mac cannot read.
 
 ## Remove
 

@@ -194,7 +194,7 @@ There are four models: GigaAM, the E4B translator, the lighter E2B and the voice
 
 ## Updates of the app
 
-`Updates` wraps Sparkle ([ADR 10](adr/0010-sparkle-updates.md)). `scripts/app.sh` writes the address of the feed and the public key into Info.plist, `scripts/appcast.sh` makes the DMG and the signed feed of a release. The updater is not started in a measurement (`-seconds`).
+`Updates` wraps Sparkle ([ADR 10](adr/0010-sparkle-updates.md)). `scripts/app.sh` writes the address of the feed and the public key into Info.plist, `scripts/appcast.sh` makes the DMG and the signed feed of a release. Titron looks for a version once a day, always: `Updates` turns the check on at the start, because the answer "Don't Check" given to 0.2.0 is stored and wins over Info.plist. The number of the found version is kept in `UserDefaults` until it is skipped, installed or gone from the feed; a check without a network does not forget it. The updater is not started in a measurement (`-seconds`).
 
 ## Failures
 
@@ -202,7 +202,7 @@ There are four models: GigaAM, the E4B translator, the lighter E2B and the voice
 |---|---|
 | Change of the microphone or its sample rate, change of the tap format, a new helper of an unticked app | recreate the capture completely |
 | No blocks for 3 s, for example after sleep | the same: a working device sends blocks in silence too |
-| The tap returns only zeros while something plays | the window says "No sound from apps", the menu "No sound" |
+| The tap returns only zeros while something plays | the window and the menu say "Titron can’t hear the apps" |
 | Translation error | the English text and the last draft remain; after three errors in a row the models are loaded again |
 | The transcript cannot be written | the menu says so, the entry is kept and written with the next one |
 | Speech recognition error | the words heard so far are kept, the session ends with a message, the text stays on screen |

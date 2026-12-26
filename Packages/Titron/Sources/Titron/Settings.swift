@@ -12,8 +12,10 @@ struct SettingsView: View {
         Form {
             if isFirstLaunch {
                 Section {
-                    Text("Titron shows Russian subtitles for English speech")
-                    Text("The sound is never sent anywhere.")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Titron shows Russian subtitles for English speech")
+                        Text("The sound is never sent anywhere.").font(.callout).foregroundStyle(.secondary)
+                    }
                 }
             }
             Section {
@@ -25,7 +27,7 @@ struct SettingsView: View {
                 Text("Translation")
             } footer: {
                 if isFirstLaunch {
-                    Text("After the download macOS asks for permission to record audio. Allow it, and the translation starts. The Titron icon \(Image(nsImage: TrayIcon.on.image)) will be in the menu bar, not in the Dock.")
+                    Text("After the download macOS asks for permission to record audio. Allow it, and the translation starts. The Titron icon \(Text(Image(nsImage: TrayIcon.on.image)).baselineOffset(-4)) will be in the menu bar, not in the Dock.")
                 } else {
                     Text("Audio is processed on this Mac and is never sent anywhere.")
                 }
@@ -75,7 +77,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
-                .disabled(session.state == .loading || models.state == .verifying)
+                .disabled(models.state == .verifying)
             } else {
                 lines.frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 24)
             }

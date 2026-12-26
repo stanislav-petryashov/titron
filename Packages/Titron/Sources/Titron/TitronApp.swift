@@ -132,6 +132,10 @@ struct MenuContent: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
+        if let version = session.updates.found {
+            Button("Update to \(version)…", action: session.updates.check)
+            Divider()
+        }
         let menu = session.menu
         ForEach(menu.problems, id: \.title) { item($0) }
         if let line = menu.translation { item(line).keyboardShortcut(hotKey) }
@@ -156,7 +160,6 @@ struct MenuContent: View {
         Toggle("Save Transcripts", isOn: $session.savesText)
         if session.hasTexts { Button("Open Transcripts Folder", action: session.openTexts) }
         Divider()
-        if let version = session.updates.found { Button("Update to \(version)…", action: session.updates.check) }
         Button("Settings…", action: openWindow.settings).keyboardShortcut(",")
         Button("Quit Titron") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
