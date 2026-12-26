@@ -9,7 +9,7 @@ struct AboutView: View {
         VStack(spacing: 0) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96).accessibilityHidden(true)
             Text("Titron").font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader).padding(.top, 8)
-            Text("Russian subtitles for English speech").padding(.top, 2)
+            Text("Translated subtitles for English speech").padding(.top, 2)
             Text("Version \(updates.version)").foregroundStyle(.secondary).textSelection(.enabled).padding(.top, 8)
             update.frame(height: 60)  // One height, or the links would jump under the pointer.
             VStack(spacing: 7) {

@@ -49,11 +49,12 @@
 
 /* Settings */
 "Titron Settings" = "Настройки Titron";
-"Titron shows Russian subtitles for English speech" = "Titron показывает русские субтитры к английской речи";
+"Titron translates English speech into subtitles" = "Titron переводит английскую речь в субтитры";
 "The sound is never sent anywhere." = "Звук никуда не отправляется.";
 "After the download macOS asks for permission to record audio. Allow it, and the translation starts. The Titron icon %@ will be in the menu bar, not in the Dock." = "После загрузки macOS спросит разрешение на запись звука. Разрешите, и перевод начнётся. Значок Titron %@ будет в строке меню, в Dock его нет.";
 "Audio is processed on this Mac and is never sent anywhere." = "Звук обрабатывается на этом Mac и никуда не отправляется.";
 "Translation" = "Перевод";
+"Translation Language" = "Язык перевода";
 "More Accurate" = "Точнее";
 "Lighter" = "Легче";
 "5.9 GB of RAM" = "5,9 ГБ оперативной памяти";
@@ -83,7 +84,7 @@
 
 /* About Titron */
 "About Titron" = "О приложении Titron";
-"Russian subtitles for English speech" = "Русские субтитры к английской речи";
+"Translated subtitles for English speech" = "Субтитры с переводом английской речи";
 "Version %@" = "Версия %@";
 "Checking for updates…" = "Проверяем обновления…";
 "Titron is up to date" = "Установлена последняя версия";

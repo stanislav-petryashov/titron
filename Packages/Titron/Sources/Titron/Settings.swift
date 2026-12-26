@@ -13,12 +13,16 @@ struct SettingsView: View {
             if isFirstLaunch {
                 Section {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Titron shows Russian subtitles for English speech")
+                        Text("Titron translates English speech into subtitles")
                         Text("The sound is never sent anywhere.").font(.callout).foregroundStyle(.secondary)
                     }
                 }
             }
             Section {
+                Picker("Translation Language", selection: $session.language) {
+                    ForEach(Language.allCases, id: \.self) { Text(verbatim: $0.name) }
+                }
+                .pickerStyle(.menu)
                 row(.translatorE4B)
                 row(.translatorE2B)
                 if session.models.showsCommonRow { commonRow }
