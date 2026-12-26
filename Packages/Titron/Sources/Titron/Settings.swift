@@ -4,6 +4,7 @@ import SwiftUI
 /// What is chosen once. What is needed during a call is in the menu.
 struct SettingsView: View {
     @Bindable var session: Session
+    @Environment(\.appearsActive) private var isActive
     @State private var asksToDelete = false
     @State private var editsTerms = false
     @State private var unwanted = Model.translatorE2B
@@ -66,7 +67,7 @@ struct SettingsView: View {
             if canChoose {
                 Button { session.use(model) } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: isChosen ? "largecircle.fill.circle" : "circle").foregroundStyle(isChosen ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary)).frame(width: 16)
+                        Image(systemName: isChosen ? "largecircle.fill.circle" : "circle").foregroundStyle(isChosen && isActive ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary)).frame(width: 16)  // Grey in an inactive window, as the switches of macOS.
                         lines
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

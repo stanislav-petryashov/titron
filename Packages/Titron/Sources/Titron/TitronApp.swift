@@ -154,8 +154,8 @@ struct MenuContent: View {
         Divider()
         // Not `Picker` and `Section`: they put a separator at the edge of a submenu.
         Menu("Sound from Apps") {
-            ForEach(apps, id: \.self) { app in
-                Toggle(isOn: hears(app)) { Label { Text(appName(app)) } icon: { Image(nsImage: appIcon(app)) } }
+            ForEach(apps, id: \.id) { app in
+                Toggle(isOn: hears(app.id)) { Label { Text(app.name) } icon: { Image(nsImage: appIcon(app.id)) } }
             }
         }
         Menu("Subtitles") {
@@ -211,7 +211,8 @@ struct MenuContent: View {
     }
 
     /// The left out ones even when they are closed.
-    private var apps: [String] {
-        Set(session.runningApps + session.leftOut).subtracting(["", Bundle.main.bundleIdentifier ?? ""]).sorted { appName($0).localizedCompare(appName($1)) == .orderedAscending }
+    private var apps: [(id: String, name: String)] {
+        // The system is asked for each name once, not in every comparison.
+        Set(session.runningApps + session.leftOut).subtracting(["", Bundle.main.bundleIdentifier ?? ""]).map { (id: $0, name: appName($0)) }.sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
     }
 }

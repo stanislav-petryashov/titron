@@ -33,12 +33,15 @@ public struct TermList: Sendable, Equatable {
     }
 
     /// Compares sets and does not go through `replace`, so it is quick enough for every key press.
-    public static func lacksBuiltIn(_ text: String) -> Bool { !Set(Terms.builtIn.map(Terms.key)).isSubset(of: entries(text).map(Terms.key)) }
+    public static func lacksBuiltIn(_ text: String) -> Bool { !builtInKeys.isSubset(of: entries(text).map(Terms.key)) }
+    private static let builtInKeys = Set(Terms.builtIn.map(Terms.key))
 
     /// A list copied from a chat has bullets, numbers and quotes.
     private static func entries(_ text: String) -> [String] {
-        text.split { ",;".contains($0) || $0.isNewline }.map {
-            $0.replacing(/^\s*([-*•–]|\d+[.)])\s+/, with: "").split(whereSeparator: \.isWhitespace).joined(separator: " ").trimmingCharacters(in: ["`", "*", "\"", "“", "”"])
+        text.split { ",;".contains($0) || $0.isNewline }.map { entry in
+            // The search is slow for a list of hundreds of terms, and few of them begin like this.
+            let isMarked = entry.first { !$0.isWhitespace }.map { "-*•–".contains($0) || $0.isNumber } ?? false
+            return (isMarked ? entry.replacing(/^\s*([-*•–]|\d+[.)])\s+/, with: "") : entry).split(whereSeparator: \.isWhitespace).joined(separator: " ").trimmingCharacters(in: ["`", "*", "\"", "“", "”"])
         }.filter { !$0.isEmpty }
     }
 
