@@ -100,6 +100,8 @@ can we fix them today.
 
 Titron has no icon in the Dock, look for it in the menu bar.
 
+Titron finds new versions itself: at the second launch it asks whether to look for them, and **Check Now** is in the settings. Version 0.1.0 cannot do this, download the next one by hand.
+
 To check the download, compare the output of `shasum -a 256 Titron-*.dmg` with the number in the release notes.
 
 ## Use
@@ -118,7 +120,7 @@ To check the download, compare the output of `shasum -a 256 Titron-*.dmg` with t
 
 ## Privacy
 
-The only network request is the download of the models from Hugging Face, a site where AI models are published. The sound stays in memory. Text goes to the disk only when you turn the transcripts on, in files that other users of the Mac cannot read.
+Titron uses the network for two things: it downloads the models from Hugging Face, a site where AI models are published, and looks for its new versions on GitHub, by itself only if you agreed. The sound stays in memory. Text goes to the disk only when you turn the transcripts on, in files that other users of the Mac cannot read.
 
 ## Remove
 

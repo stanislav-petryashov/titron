@@ -31,7 +31,7 @@ import SwiftUI
         if session.models.usable != nil { session.start() }
         session.models.resume()
         let seconds = UserDefaults.standard.double(forKey: "seconds")
-        guard seconds > 0 else { return }
+        guard seconds > 0 else { return session.updates.start() }
         Task {
             setvbuf(stdout, nil, _IOLBF, 0)
             await session.measure(seconds: seconds)
@@ -166,6 +166,7 @@ struct MenuContent: View {
         Divider()
         Toggle("Save Transcripts", isOn: $session.savesText)
         if session.hasTexts { Button("Open Transcripts Folder", action: session.openTexts) }
+        if session.updates.isAvailable { Button("Update Available…", action: session.updates.check) }
         Button("Settings…", action: openSettings).keyboardShortcut(",")
         Divider()
         Button("Quit Titron") { NSApp.terminate(nil) }.keyboardShortcut("q")

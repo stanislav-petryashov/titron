@@ -35,6 +35,7 @@
 "Medium" = "Обычный";
 "Large" = "Крупный";
 "English Text" = "Английский текст";
+"Update Available…" = "Доступно обновление…";
 "Settings…" = "Настройки…";
 "Quit Titron" = "Завершить Titron";
 
@@ -89,6 +90,12 @@
 "No microphone access" = "Нет доступа к микрофону";
 "Folder" = "Папка";
 "Show in Finder" = "Показать в Finder";
+
+/* Updates */
+"Updates" = "Обновления";
+"Check Automatically" = "Проверять автоматически";
+"Version %@" = "Версия %@";
+"Check Now" = "Проверить";
 
 /* Transcript file */
 "Me" = "Я";

@@ -64,6 +64,12 @@ struct SettingsView: View {
                     }
                 }
             }
+            Section("Updates") {
+                Toggle("Check Automatically", isOn: Binding { session.updates.checksByItself } set: { session.updates.checkByItself($0) })
+                LabeledContent("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")") {
+                    Button("Check Now", action: session.updates.check)
+                }
+            }
         }
         .formStyle(.grouped)
         .scrollBounceBehavior(.basedOnSize)

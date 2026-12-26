@@ -126,6 +126,7 @@ The menu holds what is needed during a call or a video. What is chosen once is i
 | "Subtitles". Inside: "Bar" and "Column" with a drawing and a check mark, the text size and "English Text" | always | |
 | "Save Transcripts", a tick | always | |
 | "Open Transcripts Folder" | saving is on or the `~/Titron` folder exists | |
+| "Update Available…" | a new version was found and not skipped. A check in the background opens no window: it could cover a call | |
 | "Settings…" ⌘, | always | |
 | "Quit Titron" ⌘Q | always | |
 
@@ -163,7 +164,7 @@ While the selected model is being downloaded, the translation runs on the former
 
 **"Transcripts":** "Save to File", "Include My Words" (disabled without the first), a line about the unavailable microphone with a button, the folder with the "Show in Finder" button.
 
-**The second step, agreed, not started:** updating the app and the models, an "Updates" section in this window and an "Updates available…" line in the menu while there is an update.
+**"Updates":** the switch "Check Automatically", the version and the button "Check Now". The switch shows the answer to the question of Sparkle at the second launch. The windows of the update itself are the standard ones of Sparkle ([ADR 10](adr/0010-sparkle-updates.md)).
 
 ## Interface language
 

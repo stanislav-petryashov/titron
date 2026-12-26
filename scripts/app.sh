@@ -14,8 +14,9 @@ if [ "$made" != "$(cat "$package/.build/$product.made" 2>/dev/null)" ]; then
     rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
     cp "$built/$product" "$app/Contents/MacOS/"
     if [ "$product" = Titron ]; then
-        cp -R "$built/llama.framework" "$built/audiocpp.framework" "$app/Contents/Frameworks/"; cp -R "$package"/Localization/*.lproj "$package/Resources/Titron.icns" "$package/Resources/ThirdPartyLicenses.txt" "$root/LICENSE" "$app/Contents/Resources/"
+        cp -R "$built/llama.framework" "$built/audiocpp.framework" "$built/Sparkle.framework" "$app/Contents/Frameworks/"; cp -R "$package"/Localization/*.lproj "$package/Resources/Titron.icns" "$package/Resources/ThirdPartyLicenses.txt" "$root/LICENSE" "$app/Contents/Resources/"
         llama="$app/Contents/Frameworks/llama.framework/Versions/Current/llama"; lipo -thin arm64 "$llama" -output "$llama"  # audio.cpp is only for Apple silicon.
+        rm -r "$app"/Contents/Frameworks/Sparkle.framework/{,Versions/B/}XPCServices  # Only for apps in the sandbox.
         install_name_tool -add_rpath @executable_path/../Frameworks "$app/Contents/MacOS/$product"
     fi
     cat > "$app/Contents/Info.plist" <<P
@@ -34,6 +35,9 @@ if [ "$made" != "$(cat "$package/.build/$product.made" 2>/dev/null)" ]; then
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>LSUIElement</key><true/>
+<key>SUFeedURL</key><string>https://github.com/stanislav-petryashov/titron/releases/latest/download/appcast.xml</string>
+<key>SUPublicEDKey</key><string>0CU/AjIzY92ULVTN1nnRyGd1Umd4tPAB/oRlqFsmMmA=</string>
+<key>SUAllowsAutomaticUpdates</key><false/>
 <key>NSAudioCaptureUsageDescription</key><string>Titron needs the sound of your Mac for the subtitles. It stays in memory and is not recorded.</string>
 <key>NSMicrophoneUsageDescription</key><string>Titron needs the microphone to save your words in calls. Only text goes to the disk.</string>
 </dict></plist>

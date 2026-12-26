@@ -7,7 +7,7 @@ Updated 26.12.2026. Moving to the next stage requires the user's explicit consen
 | 0–1. Research, models, architecture | done |
 | 2–5. Sound, speech recognition, translation, pipeline | done |
 | 6–7. Interface, first complete version | done |
-| 8. Transcripts, voices, names, settings, two languages | done, except updates of the app and the models |
+| 8. Transcripts, voices, names, settings, two languages | done |
 | 9. Sleep, memory, stability | done, except the checks below |
 | 10. Release | version 0.1.0 is a pre-release on GitHub, not notarized |
 
@@ -16,6 +16,10 @@ Updated 26.12.2026. Moving to the next stage requires the user's explicit consen
 ## Release
 
 `scripts/dmg.sh` builds `.build/Titron-<version>.dmg`, the version number is in `scripts/app.sh`, [README.md](../README.md) and [README.ru.md](../README.ru.md) are for the users, the licences of the libraries are inside the app. Titron started from the DMG on this Mac, loaded both models and quit. With the mark of a downloaded file macOS stopped it, because the app is not notarized; "Open Anyway" was not tried.
+
+`scripts/appcast.sh` builds that DMG and `.build/appcast.xml`, by which the installed copies find the version. For a release: raise the version in `scripts/app.sh`, run `scripts/appcast.sh`, attach both files to an ordinary release `v<version>`, not a pre-release. The private key is in the login keychain of the author's Mac under the name `titron`. It and the `.signing` folder need a backup, see [ADR 10](adr/0010-sparkle-updates.md).
+
+On 26.12.2026 two test copies with another bundle ID and a feed on this Mac went through an update in `/Applications`: 0.1.1 became 0.1.2 and started again, the signature requirement stayed the same, a damaged archive was refused.
 
 `.github/workflows/build.yml` runs the tests and builds a DMG on GitHub for every change to `main`. That DMG is only for trying: its certificate is new each time, so macOS would forget the audio permission after an update. The DMG of a release is built on the author's Mac.
 
@@ -28,6 +32,7 @@ Open: Developer ID or not, the hardened runtime, texts for contributors and for 
 - **Hardware:** a Mac with 16 GB, M1–M4, macOS 26, AirPods and other outputs, a second display.
 - **Calls:** a group call in Zoom, Teams, Meet or a browser: the borders of the files, the voices together with the microphone, people who interrupt each other, whether the others see the subtitles. Zoom and browsers may hide the microphone behind their own device, then the user's words are not saved.
 - **Failures:** a full disk, a GPU failure, a broken microphone, a lost connection during a download, a full download on a clean Mac.
+- **Updates:** a release from GitHub, the audio permission after an update, an update during a translation, the line in the menu on the screen, the question at the second launch.
 - **Interface:** see [DESIGN.md](DESIGN.md). In the voice line also more than two voices, the large text and VoiceOver.
 - **Quality:** the translation was judged by models, not by people. A sheet of 24 phrases for a person: `benchmarks/stage05/results/blind.html`.
 
@@ -43,7 +48,6 @@ Open: Developer ID or not, the hardened runtime, texts for contributors and for 
 - Search in the list of terms; a note that the lighter translator downloads sooner.
 - Names read from screenshots of the call window.
 - Hearing only the call during a call. The code is in `benchmarks/call-detection.patch` on the user's disk: one imitation of three did not notice the call, one lost its sound. Before it returns, `scripts/run.sh titron-bench apps` has to show who listens and who plays in real calls.
-- Updates of the app and the models: a place for new versions, a signature and probably Sparkle with an ADR.
 - Russian speech, processing after the meeting, VibeVoice Streaming 1.5B.
 
 ## Environment

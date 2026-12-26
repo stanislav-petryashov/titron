@@ -36,6 +36,7 @@
 | 25.12.2026 | A phrase of two people is split in the file soon after it is said, so that a summary can tell who said what. 61 borders of 64 are accepted ([measurement](BENCHMARKS.md)) |
 | 25.12.2026 | A file for each call, with the names of the people in the name of the file |
 | 25.12.2026 | Voices are told apart only while transcripts are saved, without a setting of its own |
+| 26.12.2026 | Titron updates itself through Sparkle, new models come with a new version of the app ([ADR 10](adr/0010-sparkle-updates.md)) |
 
 ## ADR
 
@@ -48,3 +49,4 @@
 - [7. Distribution outside the App Store](adr/0007-direct-distribution.md)
 - [8. Translator in llama.cpp](adr/0008-llama-cpp-translator.md)
 - [9. Speech recognition in audio.cpp](adr/0009-audio-cpp-speech.md)
+- [10. Updates of the app through Sparkle](adr/0010-sparkle-updates.md)

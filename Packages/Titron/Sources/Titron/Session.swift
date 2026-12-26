@@ -56,6 +56,7 @@ import TranslationLlama
         }
     }
     let myWords = MyWords()
+    let updates = Updates()
     /// Not in Documents: that folder is often copied to iCloud.
     let texts = UserDefaults.standard.string(forKey: "texts").map { URL(filePath: $0) } ?? .homeDirectory.appending(path: "Titron")
     private var cannotSave = false

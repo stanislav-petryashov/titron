@@ -90,7 +90,7 @@ The thirteen areas from the assignment are split across four SwiftPM targets and
 | `AudioCapture` | Audio Capture, Audio Processing, silence skipping | `TitronCore`, Core Audio, AVFoundation |
 | `SpeechAudioCpp` | Speech Recognition | `TitronCore`, XCFramework audio.cpp |
 | `TranslationLlama` | Translation (engine) | `TitronCore`, XCFramework llama.cpp |
-| `Titron` | the app: subtitle window, menu, settings window, first launch ([DESIGN.md](DESIGN.md)). Run with `scripts/run.sh Titron` | everything above |
+| `Titron` | the app: subtitle window, menu, settings window, first launch ([DESIGN.md](DESIGN.md)). Run with `scripts/run.sh Titron` | everything above, Sparkle |
 | `titron-bench` | capture checks | `AudioCapture` |
 | `titron-models` | measurements: the same `Pipeline` on recordings | engines |
 
@@ -188,7 +188,11 @@ The draft goal is not met at p95 since 25.12.2026: a draft that rewrites the tex
 
 ## Model download
 
-There are four models: GigaAM, the E4B translator, the lighter E2B and the voice model. Their files, revisions, sizes and SHA-256 are recorded in `TitronCore/ModelFile.swift`, along with the downloader that resumes. After a lost connection the download goes on by itself, trying every 20 s, and after a restart of Titron too. While it runs, the Mac does not fall asleep. After the download no network is needed.
+There are four models: GigaAM, the E4B translator, the lighter E2B and the voice model. Their files, revisions, sizes and SHA-256 are recorded in `TitronCore/ModelFile.swift`, along with the downloader that resumes. After a lost connection the download goes on by itself, trying every 20 s, and after a restart of Titron too. While it runs, the Mac does not fall asleep. After the download no network is needed for the translation.
+
+## Updates of the app
+
+`Updates` wraps Sparkle ([ADR 10](adr/0010-sparkle-updates.md)). `scripts/app.sh` writes the address of the feed and the public key into Info.plist, `scripts/appcast.sh` makes the DMG and the signed feed of a release. The updater is not started in a measurement (`-seconds`).
 
 ## Failures
 
