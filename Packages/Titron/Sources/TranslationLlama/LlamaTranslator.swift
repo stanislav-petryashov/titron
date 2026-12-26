@@ -7,9 +7,9 @@ public actor LlamaTranslator: Translator {
     public enum Failure: Error { case cannotLoad(String), cannotRun, closed }
 
     /// Measured: next to the phrase or as one general rule the terms are kept half as often.
-    private static func task(_ terms: [String]) -> String {
+    private static func task(_ terms: [String], into language: Language) -> String {
         """
-        TASK: Translate English subtitles into Russian.
+        TASK: Translate English subtitles into \(language.nameInPrompt).
         RULES: write numbers as digits\(terms.isEmpty ? "" : "; keep these terms in English: " + terms.joined(separator: ", ")).
         STYLE: neutral.
         Translate only CURRENT_SOURCE. PREVIOUS_SOURCE and PREVIOUS_TRANSLATION are context only. Preserve meaning, tone, slang, profanity, uncertainty, repetitions and incomplete speech. Return only the final translation without labels or commentary.
@@ -24,6 +24,7 @@ public actor LlamaTranslator: Translator {
     private var cached: [llama_token] = []
     private var closed = false
     private var terms = Terms([])
+    private var language = Language.russian
 
     /// Reads gigabytes, so never on the caller's actor.
     @concurrent public static func load(_ file: URL) async throws -> LlamaTranslator {
@@ -60,6 +61,9 @@ public actor LlamaTranslator: Translator {
 
     public func keep(_ terms: Terms) { self.terms = terms }
 
+    /// From the next request on. Its previous phrases must be in this language too.
+    public func translate(into language: Language) { self.language = language }
+
     /// Must be the last call, before the process exits: llama.cpp aborts in `exit` while a model still holds GPU memory.
     public func close() {
         closed = true
@@ -70,7 +74,7 @@ public actor LlamaTranslator: Translator {
         let engine = try awake()
         let lines = { (part: KeyPath<Exchange, String>) in previous.map { $0[keyPath: part] }.joined(separator: "\n") }
         let earlier = previous.isEmpty ? "" : "[PREVIOUS_SOURCE]\n\(lines(\.english))\n\n[PREVIOUS_TRANSLATION]\n\(lines(\.translation))\n\n"
-        let prompt = tokens(engine, "<bos><|turn>system\n\(Self.task(terms.names(in: text)))<turn|>\n<|turn>user\n\(earlier)[CURRENT_SOURCE]\n\(text)<turn|>\n<|turn>model\n\(fixed)")
+        let prompt = tokens(engine, "<bos><|turn>system\n\(Self.task(terms.names(in: text), into: language))<turn|>\n<|turn>user\n\(earlier)[CURRENT_SOURCE]\n\(text)<turn|>\n<|turn>model\n\(fixed)")
         let same = min(zip(prompt, cached).prefix { $0 == $1 }.count, prompt.count - 1)
         if llama_memory_seq_rm(llama_get_memory(engine.context), 0, llama_pos(same), -1) { cached.removeSubrange(same...) } else { forget(engine) }
         try feed(engine, prompt[cached.count...])

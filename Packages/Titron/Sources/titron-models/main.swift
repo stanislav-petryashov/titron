@@ -7,7 +7,7 @@ import TranslationLlama
 let usage = """
     titron-models <GigaAM .gguf> <translator .gguf> <seconds per file> <16 kHz mono wav>...
     titron-models <GigaAM .gguf> text <seconds per file> <16 kHz mono wav>...   only recognition, as fast as possible, one JSON line per file
-    titron-models phrases <translator .gguf> <live_*.json> <result.json>   only translation, each phrase with the three before it, the same as replay.py --context --previous=3 --digits
+    titron-models phrases <translator .gguf> <live_*.json> <result.json> [\(Language.allCases.map(\.rawValue).joined(separator: " | "))]   only translation, into Russian without the last one, each phrase with the three before it, the same as replay.py --context --previous=3 --digits
     titron-models rest <translator .gguf>   the same phrase before and after the translator left the memory: the text must match
     titron-models download <\(Model.allCases.map(\.rawValue).joined(separator: "|"))> <folder>
 
@@ -18,9 +18,11 @@ if arguments.count == 3, arguments[1] == "download", let model = Model(rawValue:
     try await file.download(to: URL(filePath: arguments[3])) { print(file.path, $0 / 1_000_000, "of", file.size / 1_000_000, "MB") }
     exit(0)
 }
-if arguments.count == 4, arguments[1] == "phrases" {
+if 4...5 ~= arguments.count, arguments[1] == "phrases" {
+    guard let language = arguments.count == 5 ? Language(rawValue: arguments[5]) : .russian else { print(usage); exit(2) }
     let translator = try await LlamaTranslator.load(URL(filePath: arguments[2]))
     await translator.keep(Terms(Terms.builtIn))
+    await translator.translate(into: language)
     let clock = ContinuousClock()
     var run = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(filePath: arguments[3]))) as! [String: Any], phrases = run["phrases"] as! [[String: Any]], before: [Exchange] = []
     for i in phrases.indices {
