@@ -25,7 +25,7 @@ The window has two layouts: "Bar" and "Column". Each has its own size and positi
 | Initial position | the bar centered, 96 pt above the bottom edge of `visibleFrame`; the column 24 pt from the right edge, centered vertically |
 | Remembered position | `frame-bar` and `frame-column` in `UserDefaults`. If the position ended up off screen, the window moves onto the screen the next time the layout is shown |
 | Margins | left 24, right 40 (the icon stands in the middle of this margin), bottom 20, top 16 pt of fade (a mask from 0 to 100%) |
-| Text width in the bar | no more than 34 times the size of the Russian font, centered |
+| Text width in the bar | no more than 34 times the size of the translation font, centered |
 | Right click | the same menu as in the menu bar |
 
 Only the user changes the size of the window. Until 25.12.2026 the column began low and grew upward with the text: the window that rose with every phrase drew the eye.
@@ -42,7 +42,7 @@ Only the user changes the size of the window. Until 25.12.2026 the column began 
 
 **Text.** `Font.system(size:weight:)`, left aligned, wrapped by words, with no hyphenation inside a word and no line fitting.
 
-| Size | Russian | English |
+| Size | Translation | English |
 |---|---|---|
 | Small | 20 pt medium, line 27 | 14 pt medium, line 19 |
 | Medium (default) | 24 pt medium, line 32 | 16 pt medium, line 22 |
@@ -60,23 +60,23 @@ Only the user changes the size of the window. Until 25.12.2026 the column began 
 
 The contrasts are calculated with the WCAG formula. The norms: 4.5 for text, 3 for icons and controls.
 
-The spacing between Russian letters is +0.2 pt, both languages have the medium weight: thin light text on dark reads worse. Settled words differ from the tail only in colour: a different weight would shift the line.
+The spacing between the letters of the translation is +0.2 pt, both texts have the medium weight: thin light text on dark reads worse. Settled words differ from the tail only in colour: a different weight would shift the line.
 
 A previous phrase differs only in tone: the size, the weight and the line breaks are the same.
 
 **Terms** from the list stay in English and look like the words around them. The default list: `TitronCore/BuiltInTerms.swift`.
 
-**The bar from top to bottom:** Russian phrases with a gap of 12, a gap of 4, the English of the current phrase exactly two lines high, the bottom margin.
+**The bar from top to bottom:** translated phrases with a gap of 12, a gap of 4, the English of the current phrase exactly two lines high, the bottom margin.
 
 **The column from top to bottom:** phrases with a gap of 20, under each one, 4 pt below, its English: whole for the previous ones, two lines for the current one.
 
-The translation stands closer to its original than to the neighbouring phrase. If the original is turned off, the Russian text takes its place.
+The translation stands closer to its original than to the neighbouring phrase. If the original is turned off, the translation takes its place.
 
 ### Calm text
 
 The only motion in the window: the column rises by a line. A new line always appears at the bottom.
 
-The Russian column is pinned to the bottom of its area. The phrases go one under another, the current one at the bottom. The current one: the last phrase with non-empty Russian text. The number of settled words: `Phrase.settled`.
+The column of translations is pinned to the bottom of its area. The phrases go one under another, the current one at the bottom. The current one: the last phrase with a non-empty translation. The number of settled words: `Phrase.settled`.
 
 | Event | What happens | Motion |
 |---|---|---|
@@ -84,13 +84,13 @@ The Russian column is pinned to the bottom of its area. The phrases go one under
 | A word has settled | its colour changes instantly | none |
 | The current phrase got one line longer | the column rises by the height of a line | 200 ms, `easeOut` |
 | It got one line shorter | nothing. The height of the current phrase does not decrease while it is current, the bottom line waits empty | none |
-| The Russian text of a new phrase arrived | the former phrase gets the tone of a previous one and its real height, the column rises by the height of the new phrase and the gap | 200 ms, `easeOut` |
+| The translation of a new phrase arrived | the former phrase gets the tone of a previous one and its real height, the column rises by the height of the new phrase and the gap | 200 ms, `easeOut` |
 | The final translation arrived (`translated`) | the text of this phrase changes once, instantly: a cross-fade drew the old and the new words over each other. If the phrase is still current, all words get the tone of settled ones | none |
 | A phrase went past the top | it fades in the top 16 pt. The tree holds no more than 16 phrases | together with the column |
 
 In the bar the English text shows the original of the phrase whose English text arrived last. The first two lines fill from top to bottom. From the third line on the bar shows the last two and rises by a line in 150 ms. When the phrase changes, the text is replaced instantly.
 
-**A phrase does not fit.** Nothing is shrunk or cut with an ellipsis. The start of the phrase goes past the top, the last lines are always visible. The minimum window size leaves two Russian lines at the large text size.
+**A phrase does not fit.** Nothing is shrunk or cut with an ellipsis. The start of the phrase goes past the top, the last lines are always visible. The minimum window size leaves two lines of the translation at the large text size.
 
 **Scrolling back.** Scrolling over the window brings back what went past the top, up to 16 phrases, in both layouts. New words do not move the text while the user looks back. When the pointer leaves the window, the last line returns in 200 ms.
 
@@ -141,13 +141,15 @@ The menu holds what is needed during a call or a video. What is chosen once is i
 
 macOS hides the icons that did not fit in the menu bar. That is why the same menu opens with a right click on the subtitles, and launching Titron again turns the translation on.
 
-The choice is stored in `UserDefaults` (`leftOut`, `translator`, `savesText`, `savesMyWords`, `showsOriginal`, `textSize`, `captionLayout`) and is applied at once. A change of the model restarts the translation by itself.
+The choice is stored in `UserDefaults` (`leftOut`, `language`, `translator`, `savesText`, `savesMyWords`, `showsOriginal`, `textSize`, `captionLayout`) and is applied at once. A change of the model restarts the translation by itself.
 
 ## Settings window
 
 `Window("Titron Settings", id: "settings")`, width 540 pt, one screen with no tabs, a `Form` in the `.grouped` style. It is as high as its content, and scrolls when the screen is lower. The `Settings` scene was not used: according to [Steinberger's article](https://steipete.me/posts/2025/showing-settings-from-macos-menu-bar-items/) it opens unreliably from an app with no Dock icon.
 
-**"Translation":** "More Accurate" and "Lighter", each with the name of its model, which the user wants to know before the download, the cost of the choice and the mark "recommended for this Mac". The recommendation: "More Accurate" from 16 GB of memory, "Lighter" below that; it is also what is selected at the first launch. The numbers are from the [benchmarks](BENCHMARKS.md), Macs with 8 and 16 GB were not tested. Only a translator that can be switched to at once has a radio button, and the button is on at the one that works now. A click on the other row does nothing.
+**"Translation"** begins with "Translation Language", a menu of the three languages, each named in itself: "Español", "Português (Brasil)". How the first choice is made: [ARCHITECTURE.md](ARCHITECTURE.md). It is never disabled, also during a download, and a change is applied at once, the translation starts again without loading the models. The place was picked by the user from three on 27.12.2026: an item in the menu would be one more for everybody, and a button on the subtitles takes clicks while the window is dragged.
+
+Under it "More Accurate" and "Lighter", each with the name of its model, which the user wants to know before the download, the cost of the choice and the mark "recommended for this Mac". The recommendation: "More Accurate" from 16 GB of memory, "Lighter" below that; it is also what is selected at the first launch. The numbers are from the [benchmarks](BENCHMARKS.md), Macs with 8 and 16 GB were not tested. Only a translator that can be switched to at once has a radio button, and the button is on at the one that works now. A click on the other row does nothing.
 
 | The other translator on the disk | Line | Buttons |
 |---|---|---|
@@ -191,13 +193,15 @@ This place always has one height, so the links do not jump. A closed window does
 
 ## Interface language
 
-Russian and English, chosen by macOS. An exception for one app is set in "System Settings → General → Language & Region → Applications", so Titron has no item for it. With other system languages the interface is English. The subtitles are always Russian.
+English, Russian, Spanish and Brazilian Portuguese, chosen by macOS. An exception for one app is set in "System Settings → General → Language & Region → Applications", so Titron has no item for it. With other system languages the interface is English. The language of the subtitles is another choice, in the settings.
 
-The texts in the code are English, and they are also the keys. The translation: `Packages/Titron/Localization/ru.lproj`. `scripts/check_strings.sh` finds untranslated and unused texts. Each state is a whole sentence: the translation cannot be assembled from pieces. The labels in the transcript file are in the interface language too: "Me", "Other Person" and "Voice 1", with the Russian text in ru.lproj.
+Spanish is one neutral text for Spain and Latin America, with «tú»; where macOS uses different words in the two, the text avoids both or takes the one everybody understands. Portuguese is Brazilian, with «você»; as in macOS, the main words of menu items and buttons begin with capitals. Both were written by Claude Opus and checked in two rounds by Claude Fable, not by a native speaker.
+
+The texts in the code are English, and they are also the keys. The translations: `Packages/Titron/Localization/*.lproj`. `scripts/check_strings.sh` finds untranslated and unused texts and lost placeholders in each. Each state is a whole sentence: the translation cannot be assembled from pieces. The labels in the transcript file are in the interface language too: "Me", "Other Person" and "Voice 1".
 
 ## First launch
 
-There is no separate window. While there is nothing to translate with, the settings window opens at launch and has only what leads to the first subtitles: what Titron does, the two translators with radio buttons, one row "Download Models" for all the models and a caption about the permission and the icon in the menu bar. Terms, transcripts and the version appear with the first translation.
+There is no separate window. While there is nothing to translate with, the settings window opens at launch and has only what leads to the first subtitles: what Titron does, the language of the translation, already chosen, the two translators with radio buttons, one row "Download Models" for all the models and a caption about the permission and the icon in the menu bar. Terms, transcripts and the version appear with the first translation.
 
 | State | Row | Button |
 |---|---|---|
@@ -244,7 +248,7 @@ A failed translation of one phrase is not shown: the last draft remains. The mes
 
 | Source | Finding | Use |
 |---|---|---|
-| [Liao, Kruger, Doherty, 2020](https://www.jostrans.org/article/download/8244/8067?inline=1), 20 participants | of two languages the viewer chooses one as the main one | Russian is larger and brighter, the original can be turned off |
+| [Liao, Kruger, Doherty, 2020](https://www.jostrans.org/article/download/8244/8067?inline=1), 20 participants | of two languages the viewer chooses one as the main one | the translation is larger and brighter, the original can be turned off |
 | [Kruger et al., subtitle speed](https://www.cambridge.org/core/journals/applied-psycholinguistics/article/abs/why-subtitle-speed-matters-evidence-from-word-skipping-and-rereading/A7DB0CBF5910353143738CF9C1721317), the abstract was read | at 20 and 28 characters per second comprehension is worse than at 12 | the previous phrase stays on the screen |
 | [Netflix rules for Russian](https://partnerhelp.netflixstudios.com/hc/en-us/articles/215346638-Russian-Timed-Text-Style-Guide) | up to 17 characters per second, 42 characters per line | window width of about 45 characters |
 | [Google, stability of live captions](https://research.google/pubs/modeling-and-improving-text-stability-in-live-captions/), 123 participants | flicker is linked to the viewers' rating | two tones of the draft, the text moves only upward |

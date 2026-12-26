@@ -41,6 +41,8 @@
 | 26.12.2026 | A window About Titron with the author, the links and the whole update inside, as in Chrome. In the menu it is the first item, "Settings…" with a gear is the second, "Update to…" the third. The words "no warranty" are not in it: an author is not bound by their own licence, and its text has them |
 | 26.12.2026 | Saving turned on in the middle of a conversation also saves the phrases that are still in the window. The names of the files stay as they are |
 | 26.12.2026 | No versions for tablets and phones now |
+| 27.12.2026 | Spanish and Brazilian Portuguese besides Russian, in the subtitles, the interface and the README ([design](superpowers/specs/2026-12-27-translation-languages-design.md)). The language is the first row of the settings, variant A of three; the first choice follows the language list of macOS, not the region |
+| 27.12.2026 | The translators are not measured again for the new languages: the comparison of the same day is enough. The README gives the speed without the language it was measured in |
 
 ## ADR
 

@@ -4,7 +4,7 @@ Quality and speed: [BENCHMARKS.md](BENCHMARKS.md). The set was approved 24.12.20
 
 ## Set
 
-Only English speech → Russian text is being worked on now. Russian speech and post-meeting processing are deferred.
+English speech becomes text in Russian, Spanish or Brazilian Portuguese; both translators serve all three ([measurement](BENCHMARKS.md)). Russian speech and post-meeting processing are deferred.
 
 | Speech recognition | Translation: draft and final | Memory of the two, GB |
 |---|---|---:|

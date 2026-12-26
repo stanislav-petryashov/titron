@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved 24.12.2026. One path is being built now: English speech from system audio → Russian text. The user's words are recognized from the microphone, only for the transcript file. Reasons for the decisions: [ADR](adr/). Numbers: [BENCHMARKS.md](BENCHMARKS.md).
+Status: approved 24.12.2026. One path is being built now: English speech from system audio → text in Russian, Spanish or Brazilian Portuguese. The user's words are recognized from the microphone, only for the transcript file. Reasons for the decisions: [ADR](adr/). Numbers: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Overview
 
@@ -162,7 +162,11 @@ Code: `TitronCore/Audio.swift` (`AudioSource`, `AudioChunk`), `TitronCore/Engine
 
 **Translation guard.** The length of the response is limited by the length of the phrase. Brackets are forbidden if the original has none.
 
-**Translation direction.** English → Russian. Russian speech and reverse translation are deferred.
+**Translation direction.** English → Russian, Spanish or Brazilian Portuguese. Russian speech and reverse translation are deferred.
+
+**The language of the translation.** `TitronCore/Language.swift` has the three languages and their names for the prompt; nothing else in the request depends on the language, and both translators serve all three. The first choice is made and stored when nothing is stored yet: Russian when the translator and the speech recognition are already on the disk (an update from 0.3.0), otherwise the first of the three in the language list of macOS, Russian if none is there. The region is not looked at.
+
+A change while the translation works ends the run as a change of the translator does, and the next run tells the same `LlamaTranslator` the language, so the models stay in memory. First the run waits for the parts of split phrases that still go through the translator. `Transcript.changeLanguage()` puts a border: a phrase from before it is neither split nor given to the translator as a previous one, so no request has two languages. The file goes on without a mark; the voices are counted anew.
 
 ## Latency budget
 

@@ -1,6 +1,6 @@
 # Current status
 
-Updated 26.12.2026. Moving to the next stage requires the user's explicit consent.
+Updated 27.12.2026. Moving to the next stage requires the user's explicit consent.
 
 | Stage | State |
 |---|---|
@@ -10,14 +10,17 @@ Updated 26.12.2026. Moving to the next stage requires the user's explicit consen
 | 8. Transcripts, voices, names, settings, two languages | done |
 | 9. Sleep, memory, stability | done, except the checks below |
 | 10. Release | version 0.3.0 is on GitHub, not notarized. The versions from 0.2.0 on update themselves |
+| Spanish and Brazilian Portuguese | done on the branch `translation-languages`, not released |
 
-**Next step:** the open questions of the release, see below. Version 0.3.0 has the reviewed interface ([design](superpowers/specs/2026-12-26-interface-review-design.md)); the user tried it on a real call on 26.12.2026 before the release, without notes on the program or the length.
+**Next step:** the release of the new languages as 0.4.0, with the user's permission, then the open questions of the release, see below. Version 0.3.0 has the reviewed interface ([design](superpowers/specs/2026-12-26-interface-review-design.md)); the user tried it on a real call on 26.12.2026 before the release, without notes on the program or the length.
 
 On 26.12.2026 a copy with another bundle ID and cloned models went through the states of the menu, the window and the settings on this Mac, with synthetic speech: the first download with a pause and a refusal, the second translator, a choice during the start, the failures with their buttons, a taken hot key, a transcript that cannot be written, saving turned on in the middle of a call. The same copy updated itself from a feed on this Mac, 0.3.0 to 0.4.0: a cancelled and a cut download, a wrong signature, no connection, the restart by the button, quitting without it, also during a translation, and a check in the background that opened no window.
 
+On 27.12.2026 a copy with another bundle ID and cloned models went through the new languages on this Mac, with synthetic speech and the interface in Spanish and Portuguese: the first launch with macOS in Spanish of Mexico and of Spain and in Portuguese of Brazil, the menu, the settings, the terms, About Titron, the messages in the subtitle window. The language was changed in the middle of speech, during the start, twice within one start and during a download, and the translator was switched with Spanish chosen: one file, no phrase in two languages, the last choice wins, quitting is clean ([time](BENCHMARKS.md)).
+
 ## Release
 
-`scripts/dmg.sh` builds `.build/Titron-<version>.dmg`, the version number is in `scripts/app.sh`, [README.md](../README.md) and [README.ru.md](../README.ru.md) are for the users, the licences of the libraries are inside the app. Titron started from the DMG on this Mac, loaded both models and quit. With the mark of a downloaded file macOS stopped it, because the app is not notarized; "Open Anyway" was not tried.
+`scripts/dmg.sh` builds `.build/Titron-<version>.dmg`, the version number is in `scripts/app.sh`, [README.md](../README.md) and its translations are for the users, the licences of the libraries are inside the app. Titron started from the DMG on this Mac, loaded both models and quit. With the mark of a downloaded file macOS stopped it, because the app is not notarized; "Open Anyway" was not tried.
 
 `scripts/appcast.sh` builds that DMG and `.build/appcast.xml`, by which the installed copies find the version. For a release: raise the version in `scripts/app.sh`, run `scripts/appcast.sh`, attach both files to an ordinary release `v<version>`, not a pre-release. Then run `gh workflow run site.yml -R stanislav-petryashov/titron.app`: [titron.app](https://titron.app) takes the version, the link to the DMG and the notes from the release. Without the command the site does it once a day. The private key is in the login keychain of the author's Mac under the name `titron`. It and the `.signing` folder need a backup, see [ADR 10](adr/0010-sparkle-updates.md).
 
@@ -36,6 +39,7 @@ Open: Developer ID or not, the hardened runtime, texts for contributors and for 
 - **Failures:** a full disk, a GPU failure, a broken microphone, a lost connection during a download, a full download on a clean Mac.
 - **Updates:** a release from GitHub, the audio permission after an update, the update of a copy opened from the disk image.
 - **Interface:** see [DESIGN.md](DESIGN.md). In the voice line also more than two voices, the large text and VoiceOver.
+- **Languages:** no native speaker has read the Spanish and Portuguese interface, README and subtitles. The link "Privacy" in these two languages works from the release of 0.4.0 on.
 - **Quality:** the translation was judged by models, not by people. A sheet of 24 phrases for a person: `benchmarks/stage05/results/blind.html`.
 
 ## Known
