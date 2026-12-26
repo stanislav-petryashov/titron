@@ -9,7 +9,7 @@ The neural networks run on the Mac itself, the sound is not sent anywhere.
 
 English | [Русский](README.ru.md)
 
-**[Download for macOS](../../releases/latest)**
+**[Download for macOS](../../releases/latest)** | [titron.app](https://titron.app/)
 
 <img src="docs/images/call.webp" width="860" alt="A group call with a subtitle window under it: two phrases in Russian with the English text below each">
 

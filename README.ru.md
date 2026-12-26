@@ -9,7 +9,7 @@
 
 [English](README.md) | Русский
 
-**[Скачать для macOS](../../releases/latest)**
+**[Скачать для macOS](../../releases/latest)** | [titron.app](https://titron.app/ru/)
 
 <img src="docs/images/call.webp" width="860" alt="Групповой созвон, под ним окно субтитров: две фразы по-русски, под каждой английский текст">
 
