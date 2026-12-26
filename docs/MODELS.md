@@ -13,6 +13,12 @@ Only English speech → Russian text is being worked on now. Russian speech and 
 
 Nemotron 3 Diarization tells the voices apart while transcripts are saved.
 
+| Files that Titron downloads | Licence |
+|---|---|
+| [GigaAM v4](https://huggingface.co/amx-community/GigaAM-v4-GGUF) | MIT |
+| [Translate Gemma 4 Sub E4B](https://huggingface.co/17slever17/translate-gemma-4-sub-e4b-GGUF), [E2B](https://huggingface.co/17slever17/translate-gemma-4-sub-e2b-GGUF) | Apache-2.0 |
+| [Nemotron 3 Diarization](https://huggingface.co/audio-cpp/Nemotron-3-Diarization-GGUF) | OpenMDW-1.1 |
+
 Yandex-8B remains the option for maximum quality by MetricX: in a blind test it equals E4B, but its license restricts work with personal data. The option for 16 GB was chosen from a slowed-down run and has not been tested on such a Mac. The Sub E2B and E4B weights were trained by a private author, 17slever17, from `google/gemma-4-E2B-it` and `google/gemma-4-E4B-it`. Checked 25.12.2026 on pieces of 222 of about 2,000 tensors of each: all outside the text layers are the same as at Google bit for bit, the weights of the text layers differ by 1–2%, as after further training. The E4B file in the app is closer to the weights of the author than to those of Google in 13 places of 13; the E2B file was not compared. The training data is not named. Script: `benchmarks/stage04/origin.py` on the user's disk.
 
 ## All tested models

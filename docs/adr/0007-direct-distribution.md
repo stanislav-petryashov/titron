@@ -9,3 +9,5 @@ Status: accepted, 24.12.2026
 **Alternatives.** The App Store requires a sandbox, which gets in the way of typing into other apps. MIT and Apache-2.0 allow closed copies and go badly with models under AGPL-3.0 (Text Edit 4B, Ribbon 1).
 
 **Consequences.** Without a paid Developer ID users will see a Gatekeeper warning. A decision is needed by stage 10. Closed derived versions are forbidden. The models keep their licences; check the Yandex-8B terms before the release.
+
+**State on 26.12.2026.** The versions up to 0.3.0 are released without a Developer ID and without the hardened runtime, both are open questions ([PROGRESS.md](../PROGRESS.md#release)). Titron does not type text into other apps.

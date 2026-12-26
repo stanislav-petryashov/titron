@@ -244,4 +244,4 @@ By hand, on the user's Mac:
 | audio.cpp has existed since June 2026, version below 1.0 | version and SHA-256 are pinned in `scripts/audiocpp.sh`; the Apache 2.0 license allows a fork; the `SpeechSession` protocol isolates a replacement |
 | An error inside audio.cpp or llama.cpp terminates the whole app | no crashes in 42 minutes of continuous speech; if they appear, move the engines to XPC |
 | IT terms are distorted in ASR and translation | three previous phrases in the translator request |
-| Without a Developer ID the system warns about the app and may reset permissions | a permanent certificate for development, a decision at stage 10 for release |
+| Without a Developer ID the system warns about the app and may reset permissions | one permanent certificate for all builds, the releases included; the Developer ID is an open question ([PROGRESS.md](PROGRESS.md#release)) |

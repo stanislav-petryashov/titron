@@ -6,7 +6,7 @@ The list and its order were approved by the user on 25.12.2026. The order is an 
 
 ## How to run
 
-- Use the release build, `scripts/run.sh Titron`, on real calls and videos. Turn on "Save to File" and "Include My Words" where the scenario needs the file.
+- Use the release build, `scripts/run.sh Titron`, on real calls and videos. Turn on "Save to File" and "Include Your Words" where the scenario needs the file.
 - For numbers add `-seconds <s>`: every 10 minutes it prints latency, memory and lost sound, then quits the app. Measured numbers go to [BENCHMARKS.md](BENCHMARKS.md) with their conditions.
 - Note the Mac, the call program, the headphones or speakers, power and the translator model.
 - Do not copy the words of real calls into the repository.
@@ -73,7 +73,7 @@ Each scenario was run once by a new agent that saw only the app, in the order 1�
 Opens Titron in the morning and does not close it: calls, music in an app and in a browser, videos, breaks, the lid closed at lunch.
 
 **Steps**
-1. Start Titron, the music app unticked in "Audio Source", saving on.
+1. Start Titron, the music app unticked in "Sound from Apps", saving on.
 2. Work for 8 hours: at least three calls, a video, 30 minutes of silence, one sleep and wake.
 3. In the evening read the metrics and the files.
 
@@ -109,7 +109,7 @@ A call of 15–30 minutes, 5–10 people with different accents. Turns Titron on
 Watches a talk or a tutorial of 20–60 minutes in a browser, often in full screen.
 
 **Steps**
-1. Untick a music app in "Audio Source", start a video in the browser.
+1. Untick a music app in "Sound from Apps", start a video in the browser.
 2. Go to full screen, pause for 2 minutes, seek, play at 1.5× speed.
 3. Play a song in the unticked app.
 
