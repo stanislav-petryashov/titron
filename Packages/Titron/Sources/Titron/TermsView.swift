@@ -15,16 +15,16 @@ struct TermsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            Text("Keep in English").font(.headline).accessibilityAddTraits(.isHeader)
             TextEditor(text: $text)
                 .font(.body)
                 .autocorrectionDisabled()
-                .accessibilityLabel("Words Kept in English")
+                .accessibilityLabel("Keep in English")
                 .border(.separator)
                 .onChange(of: text) { refused = [] }
             Group {
                 if refused.isEmpty {
-                    Text("These words stay in English in the translation. The list does not help Titron hear them.")
-                    Text("One term per line, or separated by commas.").foregroundStyle(.secondary)
+                    Text("One per line, or separated by commas. The list does not help Titron hear the words.").foregroundStyle(.secondary)
                 } else {
                     Text("Can’t be terms: \(refused.joined(separator: ", "))").lineLimit(3).foregroundStyle(.red)
                     Text("A term has 3 to 40 characters and up to 5 words: letters, digits and . + # / & - _").foregroundStyle(.secondary)
@@ -33,7 +33,7 @@ struct TermsView: View {
             .font(.callout)
             .fixedSize(horizontal: false, vertical: true)
             HStack {
-                Button("Restore Built-In Terms", action: restore)
+                if TermList.lacksBuiltIn(text) { Button("Restore Built-In Terms", action: restore) }
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Save", action: save).keyboardShortcut(.defaultAction)

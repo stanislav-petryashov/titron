@@ -37,3 +37,12 @@ import Testing
     #expect(list.replace(with: "").isEmpty && list.all.isEmpty)
     #expect(list.replace(with: Terms.builtIn.joined(separator: ", ")).isEmpty && list == TermList())
 }
+
+@Test func theTextTellsWhetherABuiltInTermIsMissing() {
+    let all = Terms.builtIn.joined(separator: "\n")
+    #expect(!TermList.lacksBuiltIn(all))
+    #expect(!TermList.lacksBuiltIn(all.replacingOccurrences(of: "\n", with: ", ") + ", my term"))
+    #expect(!TermList.lacksBuiltIn(all.lowercased()), "another spelling is the choice of the user")
+    #expect(TermList.lacksBuiltIn(Terms.builtIn.dropFirst().joined(separator: "\n")))
+    #expect(TermList.lacksBuiltIn(""))
+}

@@ -16,10 +16,7 @@ public struct TermList: Sendable, Equatable {
     /// Takes one term or many, divided by commas or lines. Returns those that cannot be terms.
     public mutating func add(_ text: String) -> [String] {
         var refused: [String] = []
-        for part in text.split(whereSeparator: { ",;".contains($0) || $0.isNewline }) {
-            // A list copied from a chat has bullets, numbers and quotes.
-            let term = part.replacing(/^\s*([-*•–]|\d+[.)])\s+/, with: "").split(whereSeparator: \.isWhitespace).joined(separator: " ").trimmingCharacters(in: ["`", "*", "\"", "“", "”"])
-            if term.isEmpty { continue }
+        for term in Self.entries(text) {
             guard Self.isTerm(term) || Terms.builtIn.contains(term) else { refused.append(term); continue }
             let key = Terms.key(term), isSame = { Terms.key($0) == key }
             removed.removeAll(where: isSame)
@@ -33,6 +30,16 @@ public struct TermList: Sendable, Equatable {
     public mutating func replace(with text: String) -> [String] {
         self = TermList(removed: Terms.builtIn)
         return add(text)
+    }
+
+    /// Compares sets and does not go through `replace`, so it is quick enough for every key press.
+    public static func lacksBuiltIn(_ text: String) -> Bool { !Set(Terms.builtIn.map(Terms.key)).isSubset(of: entries(text).map(Terms.key)) }
+
+    /// A list copied from a chat has bullets, numbers and quotes.
+    private static func entries(_ text: String) -> [String] {
+        text.split { ",;".contains($0) || $0.isNewline }.map {
+            $0.replacing(/^\s*([-*•–]|\d+[.)])\s+/, with: "").split(whereSeparator: \.isWhitespace).joined(separator: " ").trimmingCharacters(in: ["`", "*", "\"", "“", "”"])
+        }.filter { !$0.isEmpty }
     }
 
     /// A term goes into the request to the translator, so nothing in it may look like an instruction or markup.

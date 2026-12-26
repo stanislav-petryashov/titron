@@ -115,8 +115,8 @@
 "In the list: %lld" = "В списке: %lld";
 "Edit" = "Изменить";
 "Edit the words kept in English" = "Изменить слова на английском";
-"These words stay in English in the translation. The list does not help Titron hear them." = "Эти слова остаются в переводе на английском. На распознавание речи список не влияет.";
-"One term per line, or separated by commas." = "По одному термину в строке или через запятую.";
+"Keep in English" = "Не переводить слова";
+"One per line, or separated by commas. The list does not help Titron hear the words." = "По одному в строке или через запятую. На распознавание речи список не влияет.";
 "Can’t be terms: %@" = "Не подходят: %@";
 "Restore Built-In Terms" = "Вернуть встроенные";
 "Save" = "Сохранить";
