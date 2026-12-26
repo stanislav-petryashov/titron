@@ -11,7 +11,10 @@ done
 python3 - "$work" <<'P'
 import glob, json, os, re, sys
 def plain(key): return re.sub(r"%(\d\$)?(arg|@|lld)", "%@", key)  # The tool does not know the types.
-def placeholders(text): return sorted(re.sub(r"\d\$", "", mark) for mark in re.findall(r"%(?:\d\$)?(?:@|lld|%)", text))
+def placeholders(text):
+    """Which argument is of which type, and how many signs of percent. Without a number the arguments go in order."""
+    marks = re.findall(r"%(?:(\d)\$)?(@|lld|%)", text); order = iter(range(1, 10))
+    return {(int(number or next(order)), kind) for number, kind in marks if kind != "%"}, sum(kind == "%" for _, kind in marks)
 found = {"Localizable": set(), "__PotentialKeys": set()}
 for path in glob.glob(sys.argv[1] + "/*.stringsdata"):
     for table, texts in json.load(open(path))["tables"].items(): found[table] |= {plain(text["key"]) for text in texts}
