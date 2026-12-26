@@ -9,7 +9,7 @@ Updated 26.12.2026. Moving to the next stage requires the user's explicit consen
 | 6–7. Interface, first complete version | done |
 | 8. Transcripts, voices, names, settings, two languages | done |
 | 9. Sleep, memory, stability | done, except the checks below |
-| 10. Release | version 0.1.0 is a pre-release on GitHub, not notarized |
+| 10. Release | version 0.2.0 is on GitHub, the first one that updates itself, not notarized |
 
 **Next step:** a real group call, then the open questions of the release.
 

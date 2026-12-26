@@ -100,7 +100,7 @@ can we fix them today.
 
 Titron has no icon in the Dock, look for it in the menu bar.
 
-Titron finds new versions itself: at the second launch it asks whether to look for them, and **Check Now** is in the settings. Version 0.1.0 cannot do this, download the next one by hand.
+Titron finds new versions itself: at the second launch it asks whether to look for them, and **Check Now** is in the settings. Version 0.1.0 cannot do this, replace it by hand.
 
 To check the download, compare the output of `shasum -a 256 Titron-*.dmg` with the number in the release notes.
 
