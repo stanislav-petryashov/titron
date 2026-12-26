@@ -36,4 +36,4 @@ reviews:
     - path: "{scripts,.github/workflows}/**"
       instructions: "Downloaded binaries are pinned by version and SHA-256, GitHub Actions by commit hash. Signing keys and certificates never get into the repository or the output."
     - path: "README*.md"
-      instructions: "README.md and README.ru.md say the same and change together."
+      instructions: "The README files of all languages say the same and change together. Each names the buttons as its interface does."

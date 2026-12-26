@@ -4,10 +4,10 @@
 
 # Titron
 
-Free Russian subtitles for English speech on your Mac.<br>
+Free subtitles for English speech on your Mac, in Russian, Spanish and Brazilian Portuguese.<br>
 The neural networks run on the Mac itself, the sound is not sent anywhere.
 
-English | [Русский](README.ru.md)
+English | [Español](README.es.md) | [Português](README.pt-BR.md) | [Русский](README.ru.md)
 
 **[Download for macOS](../../releases/latest)** | [titron.app](https://titron.app/)
 
@@ -21,7 +21,7 @@ Titron listens to the sound of the Mac and shows the translation over other wind
 
 - **Free.** No subscription, no account, no ads, open source.
 - **All on your Mac.** No bot joins the call. Once the neural networks are downloaded, the translation works without internet.
-- **Fast.** Russian text appears 0.6–0.7 s after a word, the finished translation 0.9 s after the end of a phrase. [Measurements](docs/BENCHMARKS.md)
+- **Fast.** The translation appears 0.6–0.7 s after a word, the finished translation 0.9 s after the end of a phrase. [Measurements](docs/BENCHMARKS.md)
 - **Neural networks chosen by measurements.** We compared 12 speech recognition models and 13 translation models and chose by accuracy, speed, memory and licence. [All the models](docs/MODELS.md)
 - **Tells voices apart.** When transcripts are on, each person has a line of their own colour.
 - **Can stay on all the time.** After 5 minutes without speech Titron frees memory: it takes less than 1 GB instead of 6. With the next phrase the translation goes on by itself.
@@ -54,7 +54,7 @@ The call at the top of the page, the interview and the film are drawn, the other
 <table>
 <tr>
 <td><img src="docs/images/bar.webp" alt="Subtitles as a bar: Russian phrases and one line of English"><br><br>The subtitles are a bar at the bottom or a column at the side. In the last phrase grey words still change, white ones are almost settled.</td>
-<td width="42%"><img src="docs/images/settings-en.webp" alt="The settings: the choice of the translator, the terms and the transcripts"></td>
+<td width="42%"><img src="docs/images/settings-en.webp" alt="The settings: the language, the choice of the translator, the terms and the transcripts"></td>
 </tr>
 </table>
 
@@ -65,7 +65,7 @@ You need a Mac with Apple silicon (M1 or later), macOS 26 or later, 16 GB of mem
 1. Download the DMG from the [latest release](../../releases/latest), open it and drag Titron to Applications.
 2. Open Titron. macOS stops it, because the app is not notarized by Apple.
 3. Open System Settings, Privacy & Security, scroll down and click Open Anyway.
-4. In the Titron window click Download. When the models (the neural networks) are ready, the translation starts by itself.
+4. In the Titron window check the translation language and click Download. When the models (the neural networks) are ready, the translation starts by itself.
 5. Allow audio recording when macOS asks.
 
 Titron lives in the menu bar and has no icon in the Dock. It finds new versions by itself and downloads them only after your click.
@@ -79,7 +79,7 @@ Titron lives in the menu bar and has no icon in the Dock. It finds new versions 
 
 ## Good to know
 
-- Titron translates only from English into Russian and only as text.
+- Titron translates only from English, into Russian, Spanish or Brazilian Portuguese, and only as text. The language is in the settings, and a change needs no download.
 - The translation can be wrong in names, numbers and where two people speak at once. Check what matters.
 - The subtitle window is hidden from screen sharing, the menu and the settings are visible. Check it in your call app beforehand.
 
