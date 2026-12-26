@@ -124,7 +124,7 @@ The menu holds what is needed during a call or a video. What is chosen once is i
 | "⌃⌘M is taken by another app" | another program has registered the keys for itself alone. If it only shares them, both get the press, and macOS does not tell | always |
 | "Audio Source". Inside: the line "Untick an app to leave it out" and the open apps with icons, a tick means Titron hears the app | always | |
 | "Subtitles". Inside: "Bar" and "Column" with a drawing and a check mark, the text size and "English Text" | always | |
-| "Save Transcripts", a tick | always | |
+| "Save Transcripts", a tick | always. Turned on in the middle of a conversation, it also saves the finished phrases that are still in the window ([ARCHITECTURE.md](ARCHITECTURE.md)) | |
 | "Open Transcripts Folder" | saving is on or the `~/Titron` folder exists | |
 | "Update Available…" | a new version was found and not skipped. A check in the background opens no window: it could cover a call | |
 | "Settings…" ⌘, | always | |

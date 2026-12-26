@@ -130,3 +130,24 @@ import Testing
     }
     #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == 2)
 }
+
+@Test(arguments: [true, false]) func phrasesBeforeTheTickComeFirst(folderCanBeMade: Bool) async throws {
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString), transcript = Transcript(folder: folder)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let phrases = ["one", "two", "three"].enumerated().map { index, text in
+        var phrase = Phrase(id: index)
+        phrase.words = [Word(text, start: 1_800_000_000 + Double(index) * 20, end: 1_800_000_001 + Double(index) * 20)]
+        return phrase
+    }
+    if folderCanBeMade { try await transcript.add(earlier: Array(phrases.prefix(2))) } else {
+        try Data().write(to: folder)
+        await #expect(throws: (any Error).self) { try await transcript.add(earlier: Array(phrases.prefix(2))) }
+        try FileManager.default.removeItem(at: folder)
+    }
+    try await transcript.add(phrases[2])
+    let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+    #expect(files.count == 1)
+    let lines = try String(contentsOf: files[0], encoding: .utf8).split(separator: "\n").map(String.init)
+    #expect(lines.enumerated().filter { $0.offset % 2 == 1 }.map(\.element) == ["one", "two", "three"])
+    #expect(lines.enumerated().filter { $0.offset % 2 == 0 }.map { $0.element.suffix(2) } == ["00", "20", "40"], "their own times and no speaker")
+}

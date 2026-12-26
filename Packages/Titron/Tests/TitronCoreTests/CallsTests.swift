@@ -23,3 +23,9 @@ private func borders(playing: [Range<Int>], listening: [Range<Int>], other: Rang
     #expect(borders(playing: [20..<100], listening: [50..<100]) == [-99], "joined muted")
     #expect(borders(playing: [20..<22, 40..<42], listening: [20..<30, 40..<50]) == [], "beeps of a dictation program")
 }
+
+@Test func aCallThatGoesOnAlreadyHasNoStart() {
+    #expect(borders(playing: [0..<100], listening: [0..<100]) == [-99], "at the first question")
+    #expect(borders(playing: [1..<100], listening: [1..<100]) == [-99], "at the second: the sound was interrupted at the tick")
+    #expect(borders(playing: [2..<100], listening: [2..<100]) == [1, -99])
+}

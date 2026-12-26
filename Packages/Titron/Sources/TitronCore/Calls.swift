@@ -8,13 +8,16 @@ public struct CallWatch: Sendable {
     private var programs: [Int32: Program] = [:]
     /// The time of the last question: a program that is new now has begun after it.
     private var last: Double?
+    /// The time of the first question. A call that goes on by then has no border at its start: its first phrases may be in the file already.
+    private var first: Double?
 
     public init() {}
 
     /// Call about once a second. `now`: seconds since 1970. Returns the calls that have begun or ended, with the time.
     public mutating func borders(playing: Set<Int32>, listening: Set<Int32>, at now: Double) -> [Border] {
         var borders: [Border] = []
-        defer { last = now }
+        let first = first ?? now
+        defer { (self.first, last) = (first, now) }
         for id in playing.union(programs.keys) {
             var program = programs[id] ?? Program(since: last ?? now, last: now)
             let plays = playing.contains(id), listens = listening.contains(id)
@@ -24,7 +27,7 @@ public struct CallWatch: Sendable {
             if !program.isCall, let both = program.both, now - both >= 5 {
                 program.isCall = true
                 // Later it is a call that was joined muted: it already has its text in the file.
-                if both - program.since <= 10 { borders.append(Border(time: program.since, isEnd: false)) }
+                if both - program.since <= 10, program.since > first { borders.append(Border(time: program.since, isEnd: false)) }
             }
             // Headphones being connected stop the sound for a moment.
             let isOver = now - program.last > 5

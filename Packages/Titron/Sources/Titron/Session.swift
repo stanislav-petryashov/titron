@@ -59,7 +59,17 @@ import TranslationLlama
     private(set) var isWanted = false
     private(set) var phrases: [Phrase] = []
     /// Off until the user turns it on.
-    var savesText = UserDefaults.standard.bool(forKey: "savesText") { didSet { UserDefaults.standard.set(savesText, forKey: "savesText") } }
+    var savesText = UserDefaults.standard.bool(forKey: "savesText") {
+        didSet {
+            UserDefaults.standard.set(savesText, forKey: "savesText")
+            guard savesText != oldValue else { return }
+            if savesText { saveEarlier() } else { hasStoppedSaving = true }
+        }
+    }
+    /// Since Titron was started. What was said meanwhile could be left out on purpose.
+    private var hasStoppedSaving = false
+    /// The phrases from before saving was turned on, on their way to the file. `Transcript` does not sort, so newer ones wait.
+    private var backlog: Task<Void, Never>?
     /// Also what the user says in a call. Off until the user turns it on.
     var savesMyWords = UserDefaults.standard.bool(forKey: "savesMyWords") {
         didSet {
@@ -223,6 +233,7 @@ import TranslationLlama
             let ending = work
             await halt()
             await ending?.value
+            await backlog?.value
             await transcript.end()
         }
     }
@@ -302,6 +313,7 @@ import TranslationLlama
         splitting?.cancel()  // `work` waits for it.
         await halt()
         await work?.value
+        await backlog?.value
         await closeEngines()
     }
 
@@ -385,7 +397,22 @@ import TranslationLlama
         if let failure { throw failure }
     }
 
+    /// What goes to the file when saving is turned on in the middle of a conversation.
+    static func earlier(_ phrases: [Phrase], isRunning: Bool, hasStoppedSaving: Bool, silence: Duration) -> [Phrase] {
+        isRunning && !hasStoppedSaving && silence <= .seconds(600) ? phrases.filter { $0.stage == .translated } : []
+    }
+
+    private func saveEarlier() {
+        let earlier = Self.earlier(phrases, isRunning: state == .running && isWanted, hasStoppedSaving: hasStoppedSaving, silence: .now - lastChange)
+        guard !earlier.isEmpty else { return }
+        backlog = Task {
+            do { try await transcript.add(earlier: earlier); cannotSave = false } catch { cannotSave = true }
+            await lookForVoices()
+        }
+    }
+
     private func save(_ phrase: Phrase, by speaker: String, isMine: Bool = false) async {
+        await backlog?.value
         do { try await transcript.add(phrase, by: speaker, isMine: isMine); cannotSave = false } catch { cannotSave = true }
         await lookForVoices()
     }

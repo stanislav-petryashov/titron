@@ -109,7 +109,7 @@ To check the download, compare the output of `shasum -a 256 Titron-*.dmg` with t
 - <kbd>⌃</kbd><kbd>⌘</kbd><kbd>M</kbd> turns the translation on and off in any app.
 - Drag the subtitles by any place, pull an edge to change the size, scroll to see earlier words. A right click opens the menu.
 - **Audio Source** in the menu: untick the apps you do not want to hear, such as a music player.
-- **Save Transcripts** in the menu: the files go to the folder `Titron` in your home folder, and the voices get their colours. **Include My Words** in the settings adds what you say in calls. Ask the others before you record what they say.
+- **Save Transcripts** in the menu: the files go to the folder `Titron` in your home folder, and the voices get their colours. Turned on during a conversation, it also saves the phrases that are still in the window. **Include My Words** in the settings adds what you say in calls. Ask the others before you record what they say.
 - The subtitle window is hidden from screen sharing. The menu and the settings are not. Check it in your call app before you rely on it.
 
 ## Limits

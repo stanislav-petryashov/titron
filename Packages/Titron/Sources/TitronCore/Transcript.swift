@@ -76,6 +76,13 @@ public actor Transcript {
         try write()
     }
 
+    /// Phrases said before the user turned saving on. One call of the actor, so no newer phrase comes between.
+    public func add(earlier phrases: [Phrase]) throws {
+        var failure: (any Error)?
+        for phrase in phrases { do { try add(phrase) } catch { failure = error } }  // What the disk did not take waits for the next one.
+        if let failure { throw failure }
+    }
+
     private func write() throws {
         guard !unwritten.isEmpty else { return }
         let file = file ?? url(title)

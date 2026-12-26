@@ -30,7 +30,7 @@ Open: Developer ID or not, the hardened runtime, texts for contributors and for 
 ## Not checked
 
 - **Hardware:** a Mac with 16 GB, M1–M4, macOS 26, AirPods and other outputs, a second display.
-- **Calls:** a group call in Zoom, Teams, Meet or a browser: the borders of the files, the voices together with the microphone, people who interrupt each other, whether the others see the subtitles. Zoom and browsers may hide the microphone behind their own device, then the user's words are not saved.
+- **Calls:** a group call in Zoom, Teams, Meet or a browser: the borders of the files, the voices together with the microphone, saving turned on in the middle of a call, people who interrupt each other, whether the others see the subtitles. Zoom and browsers may hide the microphone behind their own device, then the user's words are not saved.
 - **Failures:** a full disk, a GPU failure, a broken microphone, a lost connection during a download, a full download on a clean Mac.
 - **Updates:** a release from GitHub, the audio permission after an update, an update during a translation, the line in the menu on the screen, the question at the second launch.
 - **Interface:** see [DESIGN.md](DESIGN.md). In the voice line also more than two voices, the large text and VoiceOver.
