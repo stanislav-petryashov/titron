@@ -8,10 +8,26 @@ import TranslationLlama
 
 @MainActor @Observable final class Session {
     enum State: Equatable { case stopped, loading, running, noAccess, failed }
+    /// Shown in the subtitle window instead of subtitles.
     struct Message: Equatable {
-        var title: String, detail = "", opensSettings = false, retries = false
-        /// The title is about the sound of the apps: a second line says that the voice of the user is not translated.
-        var isAboutSound = false, isWaiting = false
+        enum Way { case retry, soundAccess, settings }
+        /// `ways`: the buttons.
+        var title: String, detail = "", ways: [Way] = []
+        /// Nothing is wrong, there have been no words yet.
+        var isWaiting = false
+
+        static func of(_ state: State, justStopped: Bool = false, hearsNothing: Bool = false, hasPhrases: Bool = false, leavesOut: Bool = false) -> Message? {
+            switch state {
+            case .stopped: justStopped ? Message(title: String(localized: "Translation is off")) : nil
+            case .loading: Message(title: String(localized: "Starting translation"))
+            case .running where hearsNothing:
+                Message(title: String(localized: "Titron can’t hear the apps"), detail: leavesOut ? String(localized: "If something is playing, allow audio recording or tick the app in Sound from Apps.") : String(localized: "If something is playing, allow audio recording."), ways: [.soundAccess])
+            // People start to talk to the window.
+            case .running: hasPhrases ? nil : Message(title: String(localized: "Waiting for English speech"), detail: String(localized: "Your voice is not translated"), isWaiting: true)
+            case .noAccess: Message(title: String(localized: "Can’t connect to the sound of the Mac"), detail: String(localized: "If trying again doesn’t help, turn on Titron under System Audio Recording Only."), ways: [.retry, .soundAccess])
+            case .failed: Message(title: String(localized: "Can’t start the translation"), detail: String(localized: "If trying again doesn’t help, choose the other translation."), ways: [.retry, .settings])
+            }
+        }
     }
 
     private(set) var models = ModelDownload()
@@ -37,7 +53,7 @@ import TranslationLlama
             Task { await engines?.translator.keep(keptTerms) }
         }
     }
-    private(set) var keptTerms = Terms([])
+    private var keptTerms = Terms([])
     private(set) var state = State.stopped
     /// What the user has asked for. `state` follows later: the last phrase is still translated, the models are still loaded.
     private(set) var isWanted = false
@@ -70,7 +86,7 @@ import TranslationLlama
     private var justStopped = false
     /// Something plays and only silence comes. Without the permission macOS sends silence and no error.
     private var hearsNothing = false
-    private var heardSound = false
+    private(set) var heardSound = false
     /// How loud the Mac is, 0...1. Updated only until the first words.
     private(set) var loudness = 0.0
 
@@ -161,22 +177,7 @@ import TranslationLlama
     /// Another program keeps the hot key for itself, so Titron never gets it.
     var hotKeyIsTaken = false
 
-    /// Shown in the subtitle window instead of subtitles.
-    var message: Message? {
-        switch state {
-        case .stopped: justStopped ? Message(title: status) : nil
-        case .loading: Message(title: status)
-        case .running where hearsNothing:
-            Message(title: String(localized: "No sound from apps"), detail: leftOut.isEmpty ? String(localized: "Already playing? Allow access to sound.") : String(localized: "Already playing? Tick the app in Audio Source or allow access to sound."), opensSettings: true, isAboutSound: true)
-        case .running where !phrases.isEmpty: nil
-        case .running where heardSound:
-            Message(title: String(localized: "Listening to apps"), isAboutSound: true)
-        case .running:
-            Message(title: String(localized: "Waiting for sound from apps"), isAboutSound: true, isWaiting: true)
-        case .noAccess: Message(title: status, detail: String(localized: "Click Try Again. If that doesn’t help, check that Titron is on under System Audio Recording Only."), opensSettings: true, retries: true)
-        case .failed: Message(title: status, detail: String(localized: "The speech recognition or translation model failed. Click Try Again. If that doesn’t help, choose the other translation in Titron’s settings."), retries: true)
-        }
-    }
+    var message: Message? { .of(state, justStopped: justStopped, hearsNothing: hearsNothing, hasPhrases: !phrases.isEmpty, leavesOut: !leftOut.isEmpty) }
 
     var showsCaptions: Bool { (state != .running || !isIdle) && (message != nil || state == .running && !phrases.isEmpty) }
 

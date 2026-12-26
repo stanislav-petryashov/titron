@@ -9,24 +9,19 @@ public struct Terms: Sendable {
 
     public init(_ list: [String]) { byKey = Dictionary(list.map { (Self.key($0), $0) }) { _, last in last } }
 
-    /// At each word the longest term wins. In a Russian text a word in Latin letters is a name also at the start of a sentence.
-    public func find(in text: String, isRussian: Bool = false) -> [(range: Range<String.Index>, term: String)] {
+    /// The terms of one request to the translator, each once. At each word the longest term wins.
+    public func names(in text: String) -> [String] {
         let words = Self.words(text)
-        var found: [(range: Range<String.Index>, term: String)] = [], i = 0
+        var found: [String] = [], i = 0
         while i < words.count {
-            let match = (i..<min(words.count, i + 5)).reversed().lazy.compactMap { last in term(words[i...last], in: text, isRussian).map { (last, $0) } }.first
-            if let (last, term) = match { found.append((words[i].lowerBound..<words[last].upperBound, term)) }
+            let match = (i..<min(words.count, i + 5)).reversed().lazy.compactMap { last in term(words[i...last], in: text).map { (last, $0) } }.first
+            if let match { found.append(match.1) }
             i = (match?.0 ?? i) + 1
         }
-        return found
+        return Array(found.distinct.prefix(8))
     }
 
-    /// The terms of one request to the translator, each once.
-    public func names(in text: String) -> [String] {
-        Array(find(in: text).map(\.term).distinct.prefix(8))
-    }
-
-    private func term(_ ranges: ArraySlice<Range<String.Index>>, in text: String, _ isRussian: Bool) -> String? {
+    private func term(_ ranges: ArraySlice<Range<String.Index>>, in text: String) -> String? {
         // A comma between words splits a term.
         guard zip(ranges, ranges.dropFirst()).allSatisfy({ text[$0.upperBound..<$1.lowerBound].allSatisfy { $0.isWhitespace || "-–/".contains($0) } }) else { return nil }
         let words = ranges.map { text[$0] }, isOne = words.count == 1, joined = Self.key(words.joined())
@@ -35,7 +30,7 @@ public struct Terms: Sendable {
             guard let term = byKey[key] else { continue }
             if Self.everyday.contains(term) {
                 let isPlainWord = !term.contains(" ") && term.dropFirst().allSatisfy(\.isLowercase)
-                return Self.singulars(words.joined(separator: " ")).contains(term) && !(isPlainWord && !isRussian && Self.startsSentence(ranges.first!, in: text)) ? term : nil
+                return Self.singulars(words.joined(separator: " ")).contains(term) && !(isPlainWord && Self.startsSentence(ranges.first!, in: text)) ? term : nil
             }
             if !isOne || term == term.lowercased() || key.count >= 7 || words[0].hasPrefix(term) { return term }
         }

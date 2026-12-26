@@ -14,11 +14,6 @@ import Testing
     #expect(Terms(Terms.builtIn).names(in: text) == expected)
 }
 
-@Test func findsTermsInTheTranslation() {
-    let text = "Rust быстрее. На worker node упал Kafka-брокер."
-    #expect(Terms(Terms.builtIn).find(in: text, isRussian: true).map { String(text[$0.range]) } == ["Rust", "worker node", "Kafka"])
-}
-
 @Test func keepsTheRequestShort() {
     #expect(Terms(Terms.builtIn).names(in: "Redis Kafka Docker Terraform Ansible Grafana Prometheus Jenkins GitLab Kubernetes").count == 8)
     #expect(Terms(["Falcon"]).names(in: "The falcon runs on Falcon.") == ["Falcon"])

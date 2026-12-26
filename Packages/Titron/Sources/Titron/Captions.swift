@@ -47,7 +47,7 @@ private struct Captions: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isColumn ? .bottomLeading : .bottom)
             .background(tones.background)
             .overlay(alignment: .topTrailing) { LayoutButton(session: session, window: window) }
-            .overlay { if let edge = window.edge { StretchHandle(edge: edge, isStretched: window.isStretched, isAtLimit: window.isAtLimit) } }
+            .overlay { if let edge = window.edge { StretchHandle(edge: edge, isStretched: window.isStretched) } }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Titron Subtitles")
     }
@@ -57,7 +57,7 @@ private struct Captions: View {
             MessageView(session: session, window: window, message: message, size: size.message, tones: tones)
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                RussianColumn(window: window, phrases: session.phrases.filter { !$0.russian.isEmpty }, terms: session.keptTerms, speakers: session.speakers, size: size, tones: tones, gap: isColumn ? 20 : 12, showsOriginals: isColumn && showsOriginal, showsSpeakers: session.tellsVoices)
+                RussianColumn(window: window, phrases: session.phrases.filter { !$0.russian.isEmpty }, speakers: session.speakers, size: size, tones: tones, gap: isColumn ? 20 : 12, showsOriginals: isColumn && showsOriginal, showsSpeakers: session.tellsVoices)
                 .id(window.layout)
                 if !isColumn, showsOriginal, let last = session.phrases.last { EnglishStrip(text: last.english, size: size).foregroundStyle(tones.original).id(last.id) }
             }
@@ -68,7 +68,7 @@ private struct Captions: View {
 /// Phrases one under another, the current one at the bottom. The column hangs from its top, so a new line appears below the edge
 /// and the whole column rises by it: words already read never jump.
 private struct RussianColumn: View {
-    let window: CaptionWindow, phrases: [Phrase], terms: Terms, speakers: [Int: Transcript.Speaker], size: TextSize, tones: Tones, gap: CGFloat, showsOriginals: Bool, showsSpeakers: Bool
+    let window: CaptionWindow, phrases: [Phrase], speakers: [Int: Transcript.Speaker], size: TextSize, tones: Tones, gap: CGFloat, showsOriginals: Bool, showsSpeakers: Bool
     /// Height each phrase takes. The current one never gets lower: its empty last line waits for the next words.
     @State private var heights: [Int: CGFloat] = [:]
     @State private var texts: [Int: CGFloat] = [:]
@@ -151,16 +151,11 @@ private struct RussianColumn: View {
         var text = AttributedString(all)
         text.foregroundColor = tones.soft
         if let head = Range(all.startIndex..<end, in: text) { text[head].foregroundColor = isCurrent ? tones.text : tones.past }
-        for (term, _) in terms.find(in: all, isRussian: true) {
-            guard let range = Range(term, in: text) else { continue }
-            text[range].font = .system(size: size.russian.size, weight: .bold)
-            if term.upperBound <= end { text[range].foregroundColor = tones.text }
-        }
         return text
     }
 }
 
-/// In the free margin left of a phrase, so the text never moves. One colour for a phrase, grey until the voice is known.
+/// In the free margin left of a phrase, so the text never moves. One colour for a phrase, nothing until the voice is known.
 private struct VoiceLine: View {
     let speaker: Transcript.Speaker?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -168,7 +163,7 @@ private struct VoiceLine: View {
     private static let colors: [Color] = [0xF0A030, 0x35C9A0, 0xE08BC0, 0xE6D75A, 0xB49CF5, 0xF58A78, 0x9BD14B, 0xD9DEE5].map(Tones.color)
 
     var body: some View {
-        Capsule().fill(speaker.map { Self.colors[($0.number - 1) % Self.colors.count] } ?? .white.opacity(0.22))
+        Capsule().fill(speaker.map { Self.colors[($0.number - 1) % Self.colors.count] } ?? .clear)
             .frame(width: 3)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: speaker)
             .accessibilityElement()
@@ -201,61 +196,45 @@ private struct EnglishStrip: View {
 private struct MessageView: View {
     let session: Session, window: CaptionWindow, message: Session.Message, size: (title: CGFloat, detail: CGFloat), tones: Tones
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if message.isAboutSound {
-                sources
-                let isBar = window.layout == .bar
-                (isBar ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 8))) { more }
-                    .padding(.leading, 46)
-                    .padding(.top, 6)
-            } else {
-                HStack(spacing: 8) {
-                    if session.state == .loading { ProgressView().controlSize(.small) }
-                    Text(message.title).font(.system(size: size.title, weight: .semibold)).foregroundStyle(tones.text)
-                }
-                more
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            if session.state == .loading { ProgressView().controlSize(.small) }
+            if message.isWaiting {
+                Image(systemName: "speaker.wave.3.fill", variableValue: session.loudness)
+                    .symbolEffect(.variableColor.iterative, options: .repeat(.continuous), isActive: !session.heardSound && !reduceMotion)
+                    .font(.system(size: 20))
+                    .foregroundStyle(tones.text)
+                    .frame(width: 34, alignment: .leading)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(message.title).font(.system(size: size.title, weight: .semibold)).foregroundStyle(tones.text)
+                if !message.detail.isEmpty { Text(message.detail).font(.system(size: size.detail)).foregroundStyle(tones.soft) }
+                if !message.ways.isEmpty { buttons }
             }
         }
         .fixedSize(horizontal: false, vertical: true)  // The window takes its height from the message, not the other way round.
         .onChange(of: message, initial: true) {
-            if message.opensSettings || message.retries { AccessibilityNotification.Announcement("\(message.title). \(message.detail)").post() }
+            if !message.ways.isEmpty { AccessibilityNotification.Announcement("\(message.title). \(message.detail)").post() }
         }
     }
 
-    /// Where the sound comes from and where it does not: people start to talk to the window.
-    private var sources: some View {
-        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
-            GridRow {
-                Image(systemName: "speaker.wave.3.fill", variableValue: session.loudness)
-                    .symbolEffect(.variableColor.iterative, options: .repeat(.continuous), isActive: message.isWaiting && !reduceMotion)
-                    .frame(width: 34, alignment: .leading)
-                    .accessibilityHidden(true)
-                Text(message.title).font(.system(size: size.title, weight: .semibold))
+    private var buttons: some View {
+        HStack {
+            ForEach(message.ways, id: \.self) { way in
+                switch way {
+                case .retry: Button("Try Again", action: session.start)
+                case .soundAccess: Button("Allow Audio Recording") { session.openPrivacySettings() }
+                case .settings: Button("Titron Settings", action: openWindow.settings)
+                }
             }
-            .foregroundStyle(tones.text)
-            GridRow {
-                Image(systemName: "mic.slash.fill").frame(width: 34).accessibilityHidden(true)
-                Text("Your voice is not translated").font(.system(size: size.title))
-            }
-            .foregroundStyle(tones.soft)
         }
-        .font(.system(size: 20))
-    }
-
-    @ViewBuilder private var more: some View {
-        if !message.detail.isEmpty { Text(message.detail).font(.system(size: size.detail)).foregroundStyle(tones.soft) }
-        if message.opensSettings || message.retries {
-            HStack {
-                if message.opensSettings { Button("Open Settings") { session.openPrivacySettings() } }
-                if message.retries { Button("Try Again", action: session.start) }
-            }
-            .buttonStyle(.bordered)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { window.buttons = $0 }
-            .onDisappear { window.buttons = .null }
-            .padding(.top, message.isAboutSound ? 0 : 8)
-        }
+        .buttonStyle(.bordered)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { window.buttons = $0 }
+        .onDisappear { window.buttons = .null }
+        .padding(.top, 8)
     }
 }
 
@@ -307,29 +286,27 @@ private struct LayoutButton: View {
     }
 }
 
-/// A short handle on the edge that can be pulled. At the smallest and the largest size it takes the whole edge.
+/// A short handle on the edge that can be pulled.
 private struct StretchHandle: View {
-    let edge: WindowEdge, isStretched: Bool, isAtLimit: Bool
+    let edge: WindowEdge, isStretched: Bool
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        GeometryReader { area in
-            let side = edge.x == 0 ? area.size.width : area.size.height, length = isAtLimit ? side - 44 : isStretched ? 56 : 36
-            Group {
-                if edge.isCorner {
-                    Corner(tail: isAtLimit ? 18 : isStretched ? 8 : 4).stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                        .frame(width: 32, height: 32)
-                        .scaleEffect(x: CGFloat(edge.x), y: CGFloat(-edge.y))
-                } else {
-                    Capsule().fill(.white).frame(width: edge.x == 0 ? length : 3, height: edge.x == 0 ? 3 : length)
-                }
+        let length: CGFloat = isStretched ? 56 : 36
+        Group {
+            if edge.isCorner {
+                Corner(tail: isStretched ? 8 : 4).stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .frame(width: 32, height: 32)
+                    .scaleEffect(x: CGFloat(edge.x), y: CGFloat(-edge.y))
+            } else {
+                Capsule().fill(.white).frame(width: edge.x == 0 ? length : 3, height: edge.x == 0 ? 3 : length)
             }
-            .padding(edge.isCorner ? 6.5 : 5)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Alignment(horizontal: edge.x < 0 ? .leading : edge.x > 0 ? .trailing : .center, vertical: edge.y < 0 ? .bottom : edge.y > 0 ? .top : .center))
         }
+        .padding(edge.isCorner ? 6.5 : 5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Alignment(horizontal: edge.x < 0 ? .leading : edge.x > 0 ? .trailing : .center, vertical: edge.y < 0 ? .bottom : edge.y > 0 ? .top : .center))
         .opacity(isStretched || contrast == .increased ? 0.95 : 0.5)
-        .animation(reduceMotion ? nil : .timingCurve(0.3, 0.7, 0.2, 1, duration: 0.18), value: [isStretched, isAtLimit])
+        .animation(reduceMotion ? nil : .timingCurve(0.3, 0.7, 0.2, 1, duration: 0.18), value: isStretched)
         .transition(.opacity.animation(.easeOut(duration: 0.2)))
         .allowsHitTesting(false)
         .accessibilityHidden(true)

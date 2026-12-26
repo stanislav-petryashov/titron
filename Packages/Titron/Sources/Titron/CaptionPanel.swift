@@ -86,7 +86,6 @@ private final class CaptionsHost: NSHostingView<CaptionsView> {
     @ObservationIgnored var buttons = CGRect.null
     fileprivate(set) var edge: WindowEdge?
     fileprivate(set) var isStretched = false
-    fileprivate(set) var isAtLimit = false
     /// How far the user has scrolled back to words that left through the top.
     private(set) var back: CGFloat = 0
     @ObservationIgnored private var hidden: CGFloat = 0
@@ -290,15 +289,12 @@ private final class CaptionsHost: NSHostingView<CaptionsView> {
 
     func windowDidResize(_ notification: Notification) {
         guard window.isStretched else { return }
-        let size = panel.frame.size, low = panel.contentMinSize, high = panel.contentMaxSize
         if let edge = WindowEdge(from: stretchedFrom, to: panel.frame), edge != window.edge, window.edge?.isCorner != true { window.edge = edge }
-        let edge = window.edge, atLimit = edge?.x != 0 && (size.width <= low.width || size.width >= high.width) || edge?.y != 0 && (size.height <= low.height || size.height >= high.height)
-        if atLimit != window.isAtLimit { window.isAtLimit = atLimit }
     }
 
     func windowDidEndLiveResize(_ notification: Notification) {
         guard window.isStretched, grabbed == nil else { return }
-        (window.isStretched, window.isAtLimit, window.edge) = (false, false, nil)
+        (window.isStretched, window.edge) = (false, nil)
         save()
     }
 

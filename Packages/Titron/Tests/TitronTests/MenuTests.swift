@@ -28,3 +28,16 @@ func theDownloadLeadsToTheSettings(state: ModelDownload.State, title: String) {
     }
     #expect(MenuState(hasModels: false, download: state, state: .stopped, isWanted: false).translation == nil)
 }
+
+@Test func aMessageNamesTheWayOut() {
+    typealias Message = Session.Message
+    #expect(Message.of(.running) == Message(title: "Waiting for English speech", detail: "Your voice is not translated", isWaiting: true))
+    #expect(Message.of(.running, hasPhrases: true) == nil)
+    #expect(Message.of(.running, hearsNothing: true, hasPhrases: true) == Message(title: "Titron can’t hear the apps", detail: "If something is playing, allow audio recording.", ways: [.soundAccess]))
+    #expect(Message.of(.running, hearsNothing: true, leavesOut: true)?.detail == "If something is playing, allow audio recording or tick the app in Sound from Apps.")
+    #expect(Message.of(.noAccess)?.ways == [.retry, .soundAccess])
+    #expect(Message.of(.failed)?.ways == [.retry, .settings])
+    #expect(Message.of(.loading) == Message(title: "Starting translation"))
+    #expect(Message.of(.stopped) == nil)
+    #expect(Message.of(.stopped, justStopped: true) == Message(title: "Translation is off"))
+}

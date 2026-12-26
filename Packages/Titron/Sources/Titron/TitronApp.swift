@@ -120,6 +120,10 @@ func menuImage(_ draw: @escaping () -> Void) -> NSImage {
     return image
 }
 
+extension OpenWindowAction {
+    @MainActor func settings() { self(id: "settings"); NSApp.activate() }
+}
+
 /// The menu of the menu bar icon and of a right click on the subtitles.
 struct MenuContent: View {
     @Bindable var session: Session
@@ -153,7 +157,7 @@ struct MenuContent: View {
         if session.hasTexts { Button("Open Transcripts Folder", action: session.openTexts) }
         Divider()
         if session.updates.isAvailable { Button("Update Available…", action: session.updates.check) }
-        Button("Settings…", action: openSettings).keyboardShortcut(",")
+        Button("Settings…", action: openWindow.settings).keyboardShortcut(",")
         Button("Quit Titron") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 
@@ -167,7 +171,7 @@ struct MenuContent: View {
     private func choose(_ action: MenuLine.Action) {
         switch action {
         case .none: break
-        case .settings: openSettings()
+        case .settings: openWindow.settings()
         case .soundAccess: session.openPrivacySettings()
         case .microphoneAccess: session.openPrivacySettings("Microphone")
         case .folder: session.openTexts()
@@ -185,8 +189,6 @@ struct MenuContent: View {
     private func hears(_ app: String) -> Binding<Bool> {
         Binding { !session.leftOut.contains(app) } set: { if $0 { session.leftOut.remove(app) } else { session.leftOut.insert(app) } }
     }
-
-    private func openSettings() { openWindow(id: "settings"); NSApp.activate() }
 
     private func appIcon(_ bundleID: String) -> NSImage {
         let icon = applicationURL(bundleID).map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSImage()
