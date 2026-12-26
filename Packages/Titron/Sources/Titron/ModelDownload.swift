@@ -11,10 +11,13 @@ import SwiftUI
     var canTranslate: Bool { usable == translator }
     /// Bytes of each model on disk.
     private(set) var sizes: [Model: Int] = [:]
-    private let root = UserDefaults.standard.string(forKey: "models").map { URL(filePath: $0) } ?? .applicationSupportDirectory.appending(path: "Titron/Models")
+    private let root: URL
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let freeSpace: (@MainActor () -> Int)?
     /// The one that is downloaded now or next; when all are complete, the last one.
     private(set) var current = Model.gigaAM
-    let translator = Model(rawValue: UserDefaults.standard.string(forKey: "translator") ?? "") ?? .recommended
+    /// The choice of the user. It differs from `usable` only while the other translator is downloaded or its download has failed.
+    let translator: Model
     /// Until all wanted models are on disk, nil while the speed is not known.
     private(set) var minutesLeft: Int?
     private var pace = Pace()
@@ -25,7 +28,10 @@ import SwiftUI
     private static var last: Task<Void, Never>?
     @ObservationIgnored var onReady: @MainActor () -> Void = {}
 
-    init() {
+    init(root: URL = UserDefaults.standard.string(forKey: "models").map { URL(filePath: $0) } ?? .applicationSupportDirectory.appending(path: "Titron/Models"),
+         defaults: UserDefaults = .standard, freeSpace: (@MainActor () -> Int)? = nil) {
+        (self.root, self.defaults, self.freeSpace) = (root, defaults, freeSpace)
+        translator = Model(rawValue: defaults.string(forKey: "translator") ?? "") ?? .recommended
         var root = root, values = URLResourceValues()
         values.isExcludedFromBackup = true  // The models can always be downloaded again.
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -33,6 +39,34 @@ import SwiftUI
         measure()
         if canTranslate, has(.voices) { state = .ready }
     }
+
+    /// The same folder with another choice.
+    func choosing(_ translator: Model) -> ModelDownload {
+        pause()
+        defaults.set(translator.rawValue, forKey: "translator")
+        let other = ModelDownload(root: root, defaults: defaults, freeSpace: freeSpace)
+        other.onReady = onReady
+        return other
+    }
+
+    /// What a translator is doing. `ready`: whole and not in use.
+    enum Row: Equatable { case active, ready, absent, partial, running, verifying, failed(String) }
+
+    func row(_ translator: Model) -> Row {
+        if translator == usable { return .active }
+        if translator == self.translator {
+            switch state {
+            case .running: return size(translator) < translator.size ? .running : .verifying
+            case .verifying: return .verifying
+            case .failed(let reason): return .failed(reason)
+            case .idle, .ready: break
+            }
+        }
+        return has(translator) ? .ready : size(translator) == 0 ? .absent : .partial
+    }
+
+    /// Everything missing is downloaded by one row, unless it is the other translator.
+    var showsCommonRow: Bool { usable == nil || translator == usable && state != .ready }
 
     private var wanted: [Model] { [.gigaAM, translator, .voices] }
     func file(_ model: Model) -> URL { model.folder(in: root).appending(path: model.file.path) }
@@ -46,7 +80,7 @@ import SwiftUI
         guard task == nil else { return }
         retry?.cancel()
         measure()
-        let needed = total - bytes + 1_000_000_000, free = freeSpace  // The Mac and the transcripts need a gigabyte after it too.
+        let needed = total - bytes + 1_000_000_000, free = freeSpace?() ?? spaceOnDisk  // The Mac and the transcripts need a gigabyte after it too.
         guard free > needed else { return state = .failed(String(localized: "Not enough space: \(gigabytes(needed)) GB needed, \(gigabytes(free)) GB free.")) }
         state = .running
         (pace, minutesLeft) = (Pace(), nil)
@@ -90,8 +124,8 @@ import SwiftUI
     func resume() { if wasRunning { start() } }
 
     private(set) var wasRunning: Bool {
-        get { UserDefaults.standard.bool(forKey: "downloads") }
-        set { UserDefaults.standard.set(newValue, forKey: "downloads") }
+        get { defaults.bool(forKey: "downloads") }
+        set { defaults.set(newValue, forKey: "downloads") }
     }
 
     func delete(_ model: Model) throws {
@@ -116,7 +150,7 @@ import SwiftUI
 
     private func findCurrent() { current = wanted.first { size($0) < $0.size } ?? current }
 
-    private var freeSpace: Int {
+    private var spaceOnDisk: Int {
         Int((try? root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage) ?? 0)
     }
 

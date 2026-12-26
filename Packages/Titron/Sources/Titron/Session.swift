@@ -30,7 +30,7 @@ import TranslationLlama
         }
     }
 
-    private(set) var models = ModelDownload()
+    private(set) var models: ModelDownload
     /// Bundle IDs of the apps the user does not want to hear. A new app is heard.
     var leftOut = Set(UserDefaults.standard.stringArray(forKey: "leftOut") ?? []) {
         didSet {
@@ -112,12 +112,14 @@ import TranslationLlama
     private var lastRepair = ContinuousClock.now - .seconds(3600)
     private var report: () async -> String = { "" }
 
-    init() {
+    init(models: ModelDownload = ModelDownload()) {
+        // Titron 0.2.0 kept the choice of a translator whose download was paused.
+        self.models = if !models.wasRunning, let usable = models.usable, usable != models.translator { models.choosing(usable) } else { models }
         // The answers of the user are not in the sound of the Mac, so nobody there has this name. The names of products look like names of people.
         let user = NSFullUserName(), names = [user, user.applyingTransform(.toLatin, reverse: false) ?? ""].flatMap { $0.split(separator: " ").map(String.init) }
         transcript = Transcript(folder: texts, ignoring: names + TermList().all) { String(localized: "Voice \($0)") }
         keptTerms = Terms(terms.all)
-        models.onReady = ready
+        self.models.onReady = ready
         startsWhenReady = models.usable == nil
         for change in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(forName: change, object: nil, queue: .main) { [weak self] _ in
@@ -237,23 +239,33 @@ import TranslationLlama
 
     /// If the file of this translator is not on disk, the old one goes on until it is downloaded. On the first run a choice does not start a download.
     func use(_ translator: Model) {
-        guard translator != models.translator else { return }
-        UserDefaults.standard.set(translator.rawValue, forKey: "translator")
+        // The one at work is on already: the download of the other one goes on.
+        guard translator != models.translator, translator != models.usable else { return }
         let wasDownloading = models.wasRunning
-        models.pause()
-        models = ModelDownload()
-        models.onReady = ready
+        models = models.choosing(translator)
         if models.canTranslate { ready() }
         if !models.canTranslate && models.hasTranslator || wasDownloading { models.start() }
     }
 
+    func download(_ model: Model) {
+        use(model)
+        models.start()
+    }
+
+    /// The translator that works stays chosen.
+    func cancelDownload() {
+        models.pause()
+        if let usable = models.usable, usable != models.translator { models = models.choosing(usable) }
+    }
+
     /// Not the last one that works, and not one still in memory.
     func canDelete(_ model: Model) -> Bool {
-        models.canTranslate && model.isTranslator && model != models.translator && model != engines?.model && models.size(model) > 0
+        models.usable != nil && model.isTranslator && model != models.usable && model != engines?.model && models.size(model) > 0
     }
 
     func delete(_ model: Model) {
         guard canDelete(model) else { return }
+        if model == models.translator { cancelDownload() }
         do { try models.delete(model) } catch { NSApp.presentError(error) }
     }
 

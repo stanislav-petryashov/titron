@@ -3,13 +3,10 @@ import Sparkle
 import Testing
 @testable import Titron
 
-@MainActor final class UpdatesTests {
-    private let suite = UUID().uuidString
-    private lazy var defaults = UserDefaults(suiteName: suite)!
+@MainActor struct UpdatesTests {
+    private let sandbox = try! Sandbox()
 
-    isolated deinit { defaults.removePersistentDomain(forName: suite) }
-
-    private func updates(_ version: String = "0.2.0") -> Updates { Updates(defaults: defaults, version: version) }
+    private func updates(_ version: String = "0.2.0") -> Updates { Updates(defaults: sandbox.defaults, version: version) }
 
     @Test func aFoundUpdateOpensNoWindow() {
         #expect(!updates().standardUserDriverShouldHandleShowingScheduledUpdate(.empty(), andInImmediateFocus: true))

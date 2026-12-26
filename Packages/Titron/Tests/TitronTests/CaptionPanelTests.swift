@@ -22,10 +22,12 @@ import Testing
         send(.leftMouseDragged)
     }
 
+    private let sandbox = try! Sandbox()
+
     private func captions(_ layout: CaptionLayout) -> CaptionPanel {
         _ = NSApplication.shared
         UserDefaults.standard.removeObject(forKey: "frame-\(layout.rawValue)")
-        let session = Session()
+        let session = Session(models: try! sandbox.models(.translatorE4B))
         session.captionLayout = layout
         return CaptionPanel(session: session)
     }
