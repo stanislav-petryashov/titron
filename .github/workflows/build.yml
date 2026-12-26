@@ -17,7 +17,8 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
 
 jobs:
-  test:
+  # One job: GitHub sometimes finds no machine with Xcode 27 in 15 minutes, and two jobs would need two.
+  build:
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -27,12 +28,6 @@ jobs:
       - run: scripts/audiocpp.sh
       - run: xcrun swift test
         working-directory: Packages/Titron
-
-  dmg:
-    runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: scripts/dmg.sh
       # For trying a change. A release is built on the author's Mac: a new certificate here would make macOS ask for the audio permission after each update.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
