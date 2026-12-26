@@ -1,0 +1,51 @@
+# Current status
+
+Updated 26.12.2026. Moving to the next stage requires the user's explicit consent.
+
+| Stage | State |
+|---|---|
+| 0–1. Research, models, architecture | done |
+| 2–5. Sound, speech recognition, translation, pipeline | done |
+| 6–7. Interface, first complete version | done |
+| 8. Transcripts, voices, names, settings, two languages | done, except updates of the app and the models |
+| 9. Sleep, memory, stability | done, except the checks below |
+| 10. Release | version 0.1.0 is a pre-release on GitHub, not notarized |
+
+**Next step:** a real group call, then the open questions of the release.
+
+## Release
+
+`scripts/dmg.sh` builds `.build/Titron-<version>.dmg`, the version number is in `scripts/app.sh`, [README.md](../README.md) and [README.ru.md](../README.ru.md) are for the users, the licences of the libraries are inside the app. Titron started from the DMG on this Mac, loaded both models and quit. With the mark of a downloaded file macOS stopped it, because the app is not notarized; "Open Anyway" was not tried.
+
+`.github/workflows/build.yml` runs the tests and builds a DMG on GitHub for every change to `main`. That DMG is only for trying: its certificate is new each time, so macOS would forget the audio permission after an update. The DMG of a release is built on the author's Mac.
+
+The three drawn pictures in `docs/images` are made by `benchmarks/pictures/scenes.py`; the column, the bar and the settings are photographs of the app with synthetic voices.
+
+Open: Developer ID or not, the hardened runtime, texts for contributors and for reports of security problems, our own copy of the llama.cpp build and of the translation models.
+
+## Not checked
+
+- **Hardware:** a Mac with 16 GB, M1–M4, macOS 26, AirPods and other outputs, a second display.
+- **Calls:** a group call in Zoom, Teams, Meet or a browser: the borders of the files, the voices together with the microphone, people who interrupt each other, whether the others see the subtitles. Zoom and browsers may hide the microphone behind their own device, then the user's words are not saved.
+- **Failures:** a full disk, a GPU failure, a broken microphone, a lost connection during a download, a full download on a clean Mac.
+- **Interface:** see [DESIGN.md](DESIGN.md). In the voice line also more than two voices, the large text and VoiceOver.
+- **Quality:** the translation was judged by models, not by people. A sheet of 24 phrases for a person: `benchmarks/stage05/results/blind.html`.
+
+## Known
+
+- When the voice model takes two similar voices for one, both get one name, even without a question mark.
+- In the file a phrase that began 1–2 s earlier may stand below a later one of the other speaker.
+- Accented English is sometimes written in Cyrillic.
+- A phrase without a full stop waits up to 2 s for its final translation; the draft is visible.
+
+## Postponed
+
+- Search in the list of terms; a note that the lighter translator downloads sooner.
+- Names read from screenshots of the call window.
+- Hearing only the call during a call. The code is in `benchmarks/call-detection.patch` on the user's disk: one imitation of three did not notice the call, one lost its sound. Before it returns, `scripts/run.sh titron-bench apps` has to show who listens and who plays in real calls.
+- Updates of the app and the models: a place for new versions, a signature and probably Sparkle with an ADR.
+- Russian speech, processing after the meeting, VibeVoice Streaming 1.5B.
+
+## Environment
+
+Xcode 27.3 with the Metal Toolchain. `xcode-select` points to the Command Line Tools, so the build needs `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`. `scripts/audiocpp.sh` is needed once before the first tests, `run.sh` calls it itself. The `benchmarks` folder exists only on the user's disk.

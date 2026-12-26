@@ -1,0 +1,120 @@
+/* The keys are the English texts from the code. scripts/check_strings.sh finds missing and unused ones. */
+
+/* Status */
+"Downloading models" = "Загрузка моделей";
+"Checking files" = "Проверка файлов";
+"Download interrupted" = "Загрузка прервалась";
+"Models not downloaded" = "Модели не скачаны";
+"Translation is off" = "Перевод остановлен";
+"Starting translation" = "Запуск перевода";
+"No sound" = "Звука нет";
+"Translation is on" = "Перевод включён";
+"Can’t connect to the sound of the Mac" = "Не удалось подключиться к звуку Mac";
+"Can’t start the translation" = "Не удалось запустить перевод";
+"Audio is processed on this Mac and is never sent anywhere. The models are downloaded once, after that no internet is needed." = "Звук обрабатывается на этом Mac и никуда не отправляется. Модели скачиваются один раз, потом интернет не нужен.";
+"The transcript is not saved: can’t write the file" = "Текст не сохраняется: ошибка записи";
+"Saving transcript without your words: no microphone access" = "Текст сохраняется без моих слов: нет доступа к микрофону";
+"Saving transcript without your words: the microphone does not work" = "Текст сохраняется без моих слов: микрофон не работает";
+"Saving transcript and your words" = "Текст и мои слова сохраняются";
+"Saving transcript" = "Текст сохраняется";
+
+/* Menu */
+"Allow Audio Recording" = "Разрешить запись звука";
+"Allow Microphone" = "Разрешить микрофон";
+"Turn Off Translation" = "Выключить перевод";
+"Turn On Translation" = "Включить перевод";
+"Audio Source" = "Источник звука";
+"Untick an app to leave it out" = "Снимите галочку, чтобы не переводить программу";
+"Subtitles" = "Субтитры";
+"Bar" = "Полоса";
+"Column" = "Колонка";
+"Show as Bar" = "Показать полосой";
+"Show as Column" = "Показать колонкой";
+"Text Size" = "Размер текста";
+"Small" = "Мелкий";
+"Medium" = "Обычный";
+"Large" = "Крупный";
+"English Text" = "Английский текст";
+"Settings…" = "Настройки…";
+"Quit Titron" = "Завершить Titron";
+
+/* Subtitle window */
+"Titron Subtitles" = "Субтитры Titron";
+"Waiting for sound from apps" = "Ждём звук из программ";
+"No sound from apps" = "Звука из программ нет";
+"Listening to apps" = "Titron слушает программы";
+"Your voice is not translated" = "Ваш голос не переводится";
+"Already playing? Allow access to sound." = "Звук уже идёт? Разрешите к нему доступ.";
+"Already playing? Tick the app in Audio Source or allow access to sound." = "Звук уже идёт? Отметьте программу в «Источнике звука» или разрешите доступ к звуку.";
+"Click Try Again. If that doesn’t help, check that Titron is on under System Audio Recording Only." = "Нажмите «Повторить». Если не помогло, проверьте, что Titron включён в разделе «Только запись системного звука».";
+"The speech recognition or translation model failed. Click Try Again. If that doesn’t help, choose the other translation in Titron’s settings." = "Модель распознавания или перевода дала сбой. Нажмите «Повторить». Если не помогло, выберите другой перевод в настройках Titron.";
+"Open Settings" = "Открыть настройки";
+"Try Again" = "Повторить";
+
+/* Settings */
+"Titron Settings" = "Настройки Titron";
+"Titron shows Russian subtitles for English speech in calls and videos" = "Titron показывает русские субтитры к английской речи в созвонах и видео";
+"Download the models, and the translation starts by itself. Then look for this icon in the menu bar: Titron has no icon in the Dock." = "Скачайте модели, и перевод включится сам. Потом ищите этот значок в строке меню: в Dock у Titron значка нет.";
+"Translation" = "Перевод";
+"More Accurate" = "Точнее";
+"Lighter" = "Легче";
+"5.9 GB of RAM" = "5,9 ГБ оперативной памяти";
+"3.8 GB of RAM, half the energy, more mistakes" = "3,8 ГБ оперативной памяти, вдвое меньше энергии, чаще ошибается";
+"%@, recommended for this Mac" = "%@, рекомендуется для этого Mac";
+"Speech Recognition" = "Распознавание речи";
+"Always required" = "Нужно всегда";
+"%@ GB on disk" = "%@ ГБ на диске";
+"In use, %@ GB on disk" = "Используется, %@ ГБ на диске";
+"Not in use, %@ GB on disk" = "Не используется, %@ ГБ на диске";
+"Not downloaded, %@ GB" = "Не скачана, %@ ГБ";
+"Downloaded %@ of %@ GB" = "Скачано %1$@ из %2$@ ГБ";
+"Downloading, %@ of %@ GB" = "Скачивание, %1$@ из %2$@ ГБ";
+"All models in about %lld min" = "Все модели примерно через %lld мин";
+"Delete…" = "Удалить…";
+"Delete the “%@” model" = "Удалить модель «%@»";
+"Delete the “%@” model?" = "Удалить модель «%@»?";
+"This frees %@ GB. You can download the model again." = "Освободится %@ ГБ. Модель можно скачать снова.";
+"Delete" = "Удалить";
+"Cancel" = "Отмена";
+"Transcripts" = "Тексты разговоров";
+"Open Transcripts Folder" = "Открыть папку с текстами";
+"⌃⌘M is taken by another app" = "⌃⌘M занято другой программой";
+"Save Transcripts" = "Сохранять тексты разговоров";
+"Voice %lld" = "Голос %lld";
+"Telling Voices Apart" = "Различение голосов";
+"While transcripts are saved: a colour for each voice in the subtitles, a name in the file" = "Когда тексты сохраняются: цвет голоса в субтитрах и подпись в файле";
+"Save to File" = "Сохранять в файл";
+"Include My Words" = "Сохранять и мои слова";
+"Uses the microphone, even when you’re muted in the call" = "Через микрофон, даже если в созвоне он выключен";
+"No microphone access" = "Нет доступа к микрофону";
+"Folder" = "Папка";
+"Show in Finder" = "Показать в Finder";
+
+/* Transcript file */
+"Me" = "Я";
+"Other Person" = "Собеседник";
+
+/* Download */
+"Model download" = "Загрузка моделей";
+"Download" = "Скачать";
+"All Models" = "Все модели";
+"Left to download: %@ GB" = "Осталось скачать: %@ ГБ";
+"Pause" = "Пауза";
+"Not enough space: %@ GB needed, %@ GB free." = "Не хватает места: нужно %1$@ ГБ, свободно %2$@ ГБ.";
+"The model server returned error %lld. Try again later." = "Сервер моделей ответил ошибкой %lld. Попробуйте позже.";
+"The file was damaged during the download and deleted. Click Try Again to download it anew." = "Файл повреждён при загрузке и удалён. Нажмите «Повторить», чтобы скачать его заново.";
+"No connection. Downloaded data is kept, and the download goes on by itself." = "Нет связи. Скачанное сохранено, загрузка продолжится сама.";
+"Download failed. %@" = "Загрузка прервалась. %@";
+
+/* Terms */
+"Terms" = "Термины";
+"Words Kept in English" = "Слова на английском";
+"In the list: %lld" = "В списке: %lld";
+"Edit" = "Изменить";
+"Edit the words kept in English" = "Изменить слова на английском";
+"These words stay in English in the translation. The list does not help Titron hear them." = "Эти слова остаются в переводе на английском. На распознавание речи список не влияет.";
+"One term per line, or separated by commas." = "По одному термину в строке или через запятую.";
+"Can’t be terms: %@" = "Не подходят: %@";
+"Restore Built-In Terms" = "Вернуть встроенные";
+"Save" = "Сохранить";
+"A term has 3 to 40 characters and up to 5 words: letters, digits and . + # / & - _" = "Термин: от 3 до 40 знаков и не больше 5 слов. Подходят буквы, цифры и . + # / & - _";
