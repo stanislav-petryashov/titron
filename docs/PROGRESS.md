@@ -9,9 +9,9 @@ Updated 26.12.2026. Moving to the next stage requires the user's explicit consen
 | 6–7. Interface, first complete version | done |
 | 8. Transcripts, voices, names, settings, two languages | done |
 | 9. Sleep, memory, stability | done, except the checks below |
-| 10. Release | version 0.2.0 is on GitHub, the first one that updates itself, not notarized |
+| 10. Release | version 0.3.0 is on GitHub, not notarized. The versions from 0.2.0 on update themselves |
 
-**Next step:** version 0.3.0 with the reviewed interface is in `main` ([design](superpowers/specs/2026-12-26-interface-review-design.md)), not pushed and not released: that is for the user to decide. Then a real group call and the open questions of the release.
+**Next step:** the open questions of the release, see below. Version 0.3.0 has the reviewed interface ([design](superpowers/specs/2026-12-26-interface-review-design.md)); the user tried it on a real call on 26.12.2026 before the release, without notes on the program or the length.
 
 On 26.12.2026 a copy with another bundle ID and cloned models went through the states of the menu, the window and the settings on this Mac, with synthetic speech: the first download with a pause and a refusal, the second translator, a choice during the start, the failures with their buttons, a taken hot key, a transcript that cannot be written, saving turned on in the middle of a call. The same copy updated itself from a feed on this Mac, 0.3.0 to 0.4.0: a cancelled and a cut download, a wrong signature, no connection, the restart by the button, quitting without it, also during a translation, and a check in the background that opened no window.
 
