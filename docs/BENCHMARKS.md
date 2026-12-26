@@ -256,6 +256,25 @@ MLX, later replaced by audio.cpp and llama.cpp. MacBook Pro M5 Pro, 48 GB, on ma
 - GigaAM in Swift and Python matches: on 42 minutes of IT speech 7 words of 7316 differ, the WER is the same (12.25%).
 - Translate Gemma 4 Sub E4B, 412 phrases: MetricX 7.45 in MLX (4 bits, 3.9 GB) and 7.39 in llama.cpp (Q4_K_XL, 5.1 GB), difference +0.06 (−0.28..+0.44). Numbers, 40 phrases: MLX made errors in 4, GGUF gave no obvious errors; too few for a conclusion.
 
+## English speech → Spanish and Portuguese (27.12.2026)
+
+Question: which translator to take if the subtitles get these languages. The app does not have them. MacBook Pro M5 Pro, 48 GB, on mains power, llama.cpp b13368, Hy-MT3 in MLX (4 bits). The input is the saved text of GigaAM v4, whole phrases, no previous phrases: the conditions of the chain table below. The prompts name "Spanish" and "Brazilian Portuguese". Harness: `lang.sh`, `lang.py`, `e2e_score.py --lang`, `blind_merge.py`.
+
+MetricX as below: 0 is best. FLEURS: 148 phrases with a Latin American Spanish reference, 149 with a Brazilian one. Blind rating: 40 IT clips, 0–100, the average of two judges (Claude Opus and Sonnet). No person has read the translations.
+
+| Language | Translator | MetricX, IT | MetricX, FLEURS | Blind rating | Time, s, p50 / p95 | IT terms left in English |
+|---|---|---:|---:|---:|---:|---:|
+| Spanish | Translate Gemma 4 Sub E4B | 5.62 | 2.38 | 76.3 | 0.91 / 1.30 | 109 of 141 |
+| Spanish | Translate Gemma 4 Sub E2B | 6.19 | 2.65 | 73.8 | 0.50 / 0.72 | 114 of 141 |
+| Spanish | Hy-MT3 7B | 6.66 | 2.34 | 74.5 | 1.16 / 1.80 | 111 of 141 |
+| Portuguese | Translate Gemma 4 Sub E4B | 5.84 | 2.25 | 76.7 | 0.94 / 1.31 | 113 of 141 |
+| Portuguese | Translate Gemma 4 Sub E2B | 6.07 | 2.51 | 72.7 | 0.53 / 0.76 | 119 of 141 |
+| Portuguese | Hy-MT3 7B | 6.83 | 2.13 | 74.5 | 1.24 / 1.89 | 114 of 141 |
+
+- E4B is first in both languages by MetricX on IT speech and by the blind rating. Hy-MT3 7B is worse on IT speech by 1.04 (+0.73..+1.34) in Spanish and 0.99 (+0.63..+1.37) in Portuguese; on FLEURS no difference is visible.
+- Blind rating over both languages, against E4B: E2B −3.3 (−5.4..−1.2), Hy-MT3 7B −2.1 (−4.4..+0.2).
+- Common serious errors: misheard words that all three translate as heard (Go → code, evolved → Volved, Vitess → tests), and literal IT terms (hits, pages, swarm mode).
+
 ## The simple chain: English speech → Russian text (23.12.2026)
 
 Question: which simplest combination gives the best Russian text.
