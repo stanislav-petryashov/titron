@@ -21,13 +21,11 @@ Titron listens to the sound of the Mac and shows the translation over other wind
 
 - **Free.** No subscription, no account, no ads, open source.
 - **All on your Mac.** No bot joins the call. Once the neural networks are downloaded, the translation works without internet.
-- **Fast.** Russian text appears 0.6–0.7 s after a word, the finished translation 0.9 s after the end of a phrase.
-- **Neural networks chosen by measurements.** We compared 12 speech recognition models and 13 translation models and chose by accuracy, speed, memory and licence. The translation was judged by programs, not by people. The [results](docs/BENCHMARKS.md) are open.
+- **Fast.** Russian text appears 0.6–0.7 s after a word, the finished translation 0.9 s after the end of a phrase. [Measurements](docs/BENCHMARKS.md)
+- **Neural networks chosen by measurements.** We compared 12 speech recognition models and 13 translation models and chose by accuracy, speed, memory and licence. [All the models](docs/MODELS.md)
 - **Tells voices apart.** When transcripts are on, each person has a line of their own colour.
 - **Can stay on all the time.** After 5 minutes without speech Titron frees memory: it takes less than 1 GB instead of 6. With the next phrase the translation goes on by itself.
 - **Terms stay in English.** Redis stays Redis, and you can change the list.
-
-Speed and memory were measured on a MacBook Pro M5 Pro with 48 GB of memory and the accurate translator; the speeds are typical ones (medians). Other Macs were not measured.
 
 ## Three ways to use it
 
@@ -82,14 +80,12 @@ Titron lives in the menu bar and has no icon in the Dock. It finds new versions 
 ## Good to know
 
 - Titron translates only from English into Russian and only as text.
-- The translation makes mistakes, mostly in names, numbers and where two people speak at once. Check what matters.
-- Two similar voices can be taken for one.
-- The subtitle window is hidden from screen sharing, the menu and the settings are visible. This was not tested in Zoom, Teams and Meet, so check it in your call app beforehand.
-- Long calls in Zoom, Teams and Meet have not been tested yet. Neither have full-screen video in Safari and Chrome, AirPods, macOS 26, M1–M4 chips and a Mac with 16 GB of memory.
+- The translation can be wrong in names, numbers and where two people speak at once. Check what matters.
+- The subtitle window is hidden from screen sharing, the menu and the settings are visible. Check it in your call app beforehand.
 
 ## Privacy
 
-The sound stays in the memory of the computer. Text goes to the disk only if you turned the transcripts on. Titron uses the network to download the models from Hugging Face and to look for a new version on GitHub once a day. This check cannot be turned off.
+The sound stays in the memory of the computer. Text goes to the disk only if you turned the transcripts on. Titron uses the network to download the models from Hugging Face and to look for a new version on GitHub once a day.
 
 ## Remove
 
