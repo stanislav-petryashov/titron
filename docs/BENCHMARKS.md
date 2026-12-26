@@ -258,7 +258,7 @@ MLX, later replaced by audio.cpp and llama.cpp. MacBook Pro M5 Pro, 48 GB, on ma
 
 ## English speech → Spanish and Portuguese (27.12.2026)
 
-Question: which translator to take if the subtitles get these languages. The app does not have them. MacBook Pro M5 Pro, 48 GB, on mains power, llama.cpp b13368, Hy-MT3 in MLX (4 bits). The input is the saved text of GigaAM v4, whole phrases, no previous phrases: the conditions of the chain table below. The prompts name "Spanish" and "Brazilian Portuguese". Harness: `lang.sh`, `lang.py`, `e2e_score.py --lang`, `blind_merge.py`.
+Question: which translator to take for these languages. MacBook Pro M5 Pro, 48 GB, on mains power, llama.cpp b13368, Hy-MT3 in MLX (4 bits). The input is the saved text of GigaAM v4, whole phrases, no previous phrases: the conditions of the chain table below. The prompts name "Spanish" and "Brazilian Portuguese". Harness: `lang.sh`, `lang.py`, `e2e_score.py --lang`, `blind_merge.py`.
 
 MetricX as below: 0 is best. FLEURS: 148 phrases with a Latin American Spanish reference, 149 with a Brazilian one. Blind rating: 40 IT clips, 0–100, the average of two judges (Claude Opus and Sonnet). No person has read the translations.
 
@@ -274,6 +274,22 @@ MetricX as below: 0 is best. FLEURS: 148 phrases with a Latin American Spanish r
 - E4B is first in both languages by MetricX on IT speech and by the blind rating. Hy-MT3 7B is worse on IT speech by 1.04 (+0.73..+1.34) in Spanish and 0.99 (+0.63..+1.37) in Portuguese; on FLEURS no difference is visible.
 - Blind rating over both languages, against E4B: E2B −3.3 (−5.4..−1.2), Hy-MT3 7B −2.1 (−4.4..+0.2).
 - Common serious errors: misheard words that all three translate as heard (Go → code, evolved → Volved, Vitess → tests), and literal IT terms (hits, pages, swarm mode).
+
+**The way Titron asks, 27.12.2026.** A search for faults, not a measurement of quality: the run above had neither previous phrases nor the list of terms, and Titron gives both. 412 phrases of IT podcasts, `titron-models phrases`, Q4_K_XL, the same Mac on battery power, one run each. A script flagged empty answers, other alphabets, another language and lost digits; every flagged phrase was read, and 21 even ones of each run. Another program loaded the processor now and then, so small differences in time mean nothing.
+
+| Translator | Language | Flagged | Real faults among them | Time, s, p50 / p95 |
+|---|---|---:|---:|---:|
+| E4B | Spanish | 13 | 0 | 0.48 / 1.05 |
+| E4B | Portuguese | 12 | 0 | 0.42 / 0.75 |
+| E4B | Russian | not read | | 0.48 / 0.86 |
+| E2B | Spanish | 12 | 1 | 0.26 / 0.65 |
+| E2B | Portuguese | 11 | 0 | 0.31 / 0.74 |
+| E2B | Russian | not read | | 0.27 / 0.49 |
+
+- No empty answer and none in a wrong language. The false flags are numbers written as words and two wrong guesses of the language detector.
+- The fault: "3 times a year" became "cada tres meses", every three months.
+- Seen in the trial of the app: E4B wrote "desplegémoslo" for "despleguémoslo", both times the phrase was played.
+- Changing the language in live speech, the same Mac, one time: the English text is back after 0.7 s, the first translation in the new language after 2.3 s.
 
 ## The simple chain: English speech → Russian text (23.12.2026)
 
