@@ -9,10 +9,10 @@ Updated 27.12.2026. Moving to the next stage requires the user's explicit consen
 | 6–7. Interface, first complete version | done |
 | 8. Transcripts, voices, names, settings, two languages | done |
 | 9. Sleep, memory, stability | done, except the checks below |
-| 10. Release | version 0.3.0 is on GitHub, not notarized. The versions from 0.2.0 on update themselves |
-| Spanish and Brazilian Portuguese | done on the branch `translation-languages`, not released |
+| 10. Release | version 0.4.0 is on GitHub, not notarized. The versions from 0.2.0 on update themselves |
+| Spanish and Brazilian Portuguese | done, released in 0.4.0 |
 
-**Next step:** the release of the new languages as 0.4.0, with the user's permission, then the open questions of the release, see below. Version 0.3.0 has the reviewed interface ([design](superpowers/specs/2026-12-26-interface-review-design.md)); the user tried it on a real call on 26.12.2026 before the release, without notes on the program or the length.
+**Next step:** the open questions of the release, see below. Version 0.4.0 of 27.12.2026 has the subtitles, the interface and the README in Spanish and Brazilian Portuguese ([design](superpowers/specs/2026-12-27-translation-languages-design.md)). Its signature requirement and update key are those of 0.3.0; the update from 0.3.0 itself was not tried. Version 0.3.0 has the reviewed interface ([design](superpowers/specs/2026-12-26-interface-review-design.md)); the user tried it on a real call on 26.12.2026 before the release, without notes on the program or the length.
 
 On 26.12.2026 a copy with another bundle ID and cloned models went through the states of the menu, the window and the settings on this Mac, with synthetic speech: the first download with a pause and a refusal, the second translator, a choice during the start, the failures with their buttons, a taken hot key, a transcript that cannot be written, saving turned on in the middle of a call. The same copy updated itself from a feed on this Mac, 0.3.0 to 0.4.0: a cancelled and a cut download, a wrong signature, no connection, the restart by the button, quitting without it, also during a translation, and a check in the background that opened no window.
 
@@ -39,7 +39,7 @@ Open: Developer ID or not, the hardened runtime, texts for contributors and for 
 - **Failures:** a full disk, a GPU failure, a broken microphone, a lost connection during a download, a full download on a clean Mac.
 - **Updates:** a release from GitHub, the audio permission after an update, the update of a copy opened from the disk image.
 - **Interface:** see [DESIGN.md](DESIGN.md). In the voice line also more than two voices, the large text and VoiceOver.
-- **Languages:** no native speaker has read the Spanish and Portuguese interface, README and subtitles. The link "Privacy" in these two languages works from the release of 0.4.0 on.
+- **Languages:** no native speaker has read the Spanish and Portuguese interface, README and subtitles.
 - **Quality:** the translation was judged by models, not by people. A sheet of 24 phrases for a person: `benchmarks/stage05/results/blind.html`.
 
 ## Known
