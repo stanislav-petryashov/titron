@@ -291,6 +291,35 @@ MetricX as below: 0 is best. FLEURS: 148 phrases with a Latin American Spanish r
 - Seen in the trial of the app: E4B wrote "desplegémoslo" for "despleguémoslo", both times the phrase was played.
 - Changing the language in live speech, the same Mac, one time: the English text is back after 0.7 s, the first translation in the new language after 2.3 s.
 
+## English speech → Chinese (27.12.2026)
+
+Question: how well the translators do Simplified Chinese. Titron does not offer this language yet. The Mac, the input, the harness and the judges are those of the Spanish and Portuguese comparison above, on mains power; the prompt names "Simplified Chinese". FLEURS: 149 phrases with a Mandarin reference. No person has read the translations.
+
+| Translator | MetricX, IT | MetricX, FLEURS | Blind rating | Rated below 50, of 40 | Time, s, p50 / p95 | IT terms left in English |
+|---|---:|---:|---:|---:|---:|---:|
+| Hy-MT3 7B | 4.11 | 1.71 | 79.0 | 0 | 0.83 / 1.30 | 108 of 141 |
+| Translate Gemma 4 Sub E4B | 3.84 | 1.88 | 73.5 | 3 | 0.71 / 1.03 | 104 of 141 |
+| Translate Gemma 4 Sub E2B | 4.15 | 2.15 | 66.9 | 6 | 0.45 / 0.67 | 105 of 141 |
+
+- The measures disagree on the first place. Against E4B, Hy-MT3 7B has a blind rating of +5.5 (+1.3..+10.0), each judge puts it first; by MetricX it is worse on IT speech by 0.27 (+0.05..+0.50) and better on FLEURS by 0.17 (−0.34..−0.01).
+- E2B is last in both: blind rating −6.6 (−10.1..−3.4) against E4B.
+- MetricX of different languages cannot be compared, so these numbers do not say that Chinese is better than Spanish.
+- Serious errors of E4B: "explicit" as indecent, "outages" as power cuts, Kafka as the writer. Misheard words spoil all three, as in the other languages.
+
+The way Titron asks, with three previous phrases and the list of terms, 412 phrases, `titron-models phrases` from a copy with Chinese added, one run each, the flagged phrases and 21 even ones read by a model. E4B: 0.33 / 0.55 s, E2B: 0.17 / 0.30 s (p50 / p95). No empty answer, no traditional characters found. E2B made plain errors: "miners" (minor releases) as mine workers, "early 1900s" as the early 19th century.
+
+**Hy-MT3 7B the way Titron asks.** The same 412 phrases, in 126 windows of about 20 s as in "Improved scheme". The official GGUF, Q4_K_M, in the same llama.cpp and the same code; only the prompt is from the README of Hy-MT3: the three previous phrases with their translations as background information, the terms as a glossary. Blind rating: 40 windows, a new sheet, the same two judges.
+
+| Translator | MetricX | Blind rating | Rated below 50, of 40 | Time, s, p50 / p95 |
+|---|---:|---:|---:|---:|
+| Translate Gemma 4 Sub E4B | 4.75 | 75.4 | 3 | 0.33 / 0.55 |
+| Hy-MT3 7B, with previous phrases | 5.36 | 74.5 | 2 | 0.56 / 0.90 |
+| Hy-MT3 7B, without them | 6.00 | 69.1 | 7 | 0.54 / 0.97 |
+
+- Against E4B, Hy-MT3 7B with previous phrases is worse by MetricX by 0.60 (+0.32..+0.92); in the blind rating no difference is visible, −0.9 (−5.3..+3.2). Its lead on whole clips does not hold in the app, so E4B is the choice for Chinese too.
+- Previous phrases as turns of a dialogue instead of background: MetricX 5.93, no better than none.
+- Not checked: other wordings of the prompt, the sampling its README recommends (the runs were greedy), drafts.
+
 ## The simple chain: English speech → Russian text (23.12.2026)
 
 Question: which simplest combination gives the best Russian text.
