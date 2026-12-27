@@ -9,7 +9,7 @@ As redes neurais funcionam no próprio Mac, e o som não é enviado a lugar nenh
 
 [English](README.md) | [Español](README.es.md) | Português | [Русский](README.ru.md)
 
-**[Baixar para macOS](../../releases/latest)** | [titron.app](https://titron.app/)
+**[Baixar para macOS](../../releases/latest)** | [titron.app](https://titron.app/pt/)
 
 <img src="docs/images/call-pt.webp" width="860" alt="Uma chamada em grupo e, abaixo dela, a janela de legendas: duas frases em português com o texto em inglês embaixo de cada uma">
 
@@ -80,6 +80,7 @@ O Titron fica na barra de menus e não tem ícone no Dock. Ele procura as versõ
 ## Bom saber
 
 - O Titron só traduz do inglês, para o português do Brasil, o espanhol ou o russo, e só em texto. O idioma é escolhido nos ajustes, e mudá-lo não exige outro download.
+- A interface está em português do Brasil, inglês, espanhol e russo. O macOS a escolhe de acordo com o idioma do sistema.
 - A tradução pode errar em nomes, números e quando duas pessoas falam ao mesmo tempo. Confira o que é importante.
 - A janela de legendas não aparece quando você compartilha a tela; o menu e os ajustes aparecem. Confira antes no seu app de chamadas.
 

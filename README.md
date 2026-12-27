@@ -80,6 +80,7 @@ Titron lives in the menu bar and has no icon in the Dock. It finds new versions 
 ## Good to know
 
 - Titron translates only from English, into Russian, Spanish or Brazilian Portuguese, and only as text. The language is in the settings, and a change needs no download.
+- The interface is in English, Russian, Spanish and Brazilian Portuguese. macOS picks it by the language of the system.
 - The translation can be wrong in names, numbers and where two people speak at once. Check what matters.
 - The subtitle window is hidden from screen sharing, the menu and the settings are visible. Check it in your call app beforehand.
 

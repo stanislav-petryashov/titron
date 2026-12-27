@@ -9,7 +9,7 @@ Las redes neuronales funcionan en tu propio equipo y el sonido no se envía a ni
 
 [English](README.md) | Español | [Português](README.pt-BR.md) | [Русский](README.ru.md)
 
-**[Descargar para macOS](../../releases/latest)** | [titron.app](https://titron.app/)
+**[Descargar para macOS](../../releases/latest)** | [titron.app](https://titron.app/es/)
 
 <img src="docs/images/call-es.webp" width="860" alt="Una llamada en grupo y, debajo, la ventana de subtítulos: dos frases en español con el texto en inglés debajo de cada una">
 
@@ -80,6 +80,7 @@ Titron está en la barra de menús y no tiene icono en el Dock. Busca las versio
 ## Conviene saber
 
 - Titron solo traduce del inglés, al español, al portugués de Brasil o al ruso, y solo en texto. El idioma se elige en los ajustes, y cambiarlo no requiere otra descarga.
+- La interfaz está en español, inglés, portugués de Brasil y ruso. macOS la elige según el idioma del sistema.
 - La traducción puede fallar en nombres, números y cuando dos personas hablan a la vez. Verifica lo importante.
 - La ventana de subtítulos no se ve cuando compartes la pantalla; el menú y los ajustes, sí. Verifícalo antes en tu app de llamadas.
 
