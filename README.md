@@ -4,6 +4,8 @@
 
 # Titron
 
+**Live AI translation in subtitles for Mac**
+
 Free subtitles for English speech on your Mac, in Russian, Spanish and Brazilian Portuguese.<br>
 The neural networks run on the Mac itself, the sound is not sent anywhere.
 

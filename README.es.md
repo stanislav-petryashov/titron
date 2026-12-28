@@ -4,6 +4,8 @@
 
 # Titron
 
+**Traducción en tiempo real con IA, en subtítulos para Mac**
+
 Subtítulos en español para lo que se dice en inglés, gratis y en tu Mac.<br>
 Las redes neuronales funcionan en tu propio equipo y el sonido no se envía a ninguna parte.
 

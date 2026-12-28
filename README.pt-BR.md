@@ -4,6 +4,8 @@
 
 # Titron
 
+**Tradução em tempo real com IA, em legendas para Mac**
+
 Legendas em português para a fala em inglês, grátis e no seu Mac.<br>
 As redes neurais funcionam no próprio Mac, e o som não é enviado a lugar nenhum.
 
