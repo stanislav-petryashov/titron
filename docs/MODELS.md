@@ -39,6 +39,8 @@ Size: files on disk in the tested compression. Licenses were checked against the
 | Voxtral Realtime 4B | speech recognition | RU, EN | 3.2 | Apache-2.0 | no | 5.8 GB of memory, only 2–3 times faster than speech |
 | Nemotron 3.5 ASR 0.6B | speech recognition | RU, EN | 1.3 | OpenMDW-1.1 | no | more errors than GigaAM, especially on Russian |
 | Apple SpeechTranscriber | speech recognition | EN | in the system | part of macOS | no | no Russian, poor at recognizing names |
+| TinyASR | speech recognition | RU, EN | 0.03 | Apache-2.0 | no | the Russian translation of IT speech is worse than after GigaAM v4, more errors on calls and meetings |
+| Fluid Speech Pro | speech recognition | RU, EN | 0.8 | CC-BY-4.0 | deferred | no on-the-fly mode, the final Russian text is no better; keeps English terms in Russian IT speech, for post-meeting processing |
 | Nemotron 3 Diarization | telling voices apart | any | 0.2 | OpenMDW-1.1 | use | 97.9% of words get the right person, up to 8 people |
 | S1-mini | text cleanup | EN | 0.5 | Apache-2.0 with a condition about the name | no | does not improve the final Russian text |
 | Text Edit 4B | editor | EN | 2.7 | AGPL-3.0 | fallback | fixes terms well, but 1 s per fragment and sometimes false replacements |
@@ -53,15 +55,17 @@ Size: files on disk in the tested compression. Licenses were checked against the
 | Qingqiu-MT 9B | translation | EN→RU | 5.6 | Apache-2.0 | no | no better than Yandex-8B and slower |
 | Translate Gemma 4 Sub E2B | translation | EN, RU | 3.2 | Apache-2.0 | use, lighter option | twice as fast as E4B, lower quality |
 | Translate Gemma 4 Sub E4B | translation | EN, RU | 5.1 | Apache-2.0 | use, by default | on par with Yandex-8B in a blind test, free license |
+| PLaMo 3 Translate 2B | translation | EN, RU | 1.8 | PLaMo Community License | no | worse than Translate Gemma 4 Sub E2B on IT speech, no Portuguese, free only for non-commercial use |
 | Qwen-MT-Lumen 14.8B | translation | EN, RU | 8.3 | Apache-2.0 | no | worse and slower than Yandex-8B |
 | Canary 1B v2 | sound → translation | EN, RU | 1.1 | CC-BY-4.0 | no | one model and 0.16 s, but lower quality and it sometimes loops |
+| Hikari-medium | sound → translation | EN, RU | 1.5 | MIT | no | much worse than recognition with a translator, breaks off phrases, no Spanish or Portuguese |
 | Gemma 4 E4B | sound → translation | EN, RU | 5.2 | Apache-2.0 | no | some responses without Russian text, 2 s |
 | Apple Translation | translation | EN, RU | in the system | part of macOS | no | 0.1 s, but many gross errors in IT terms |
 | TranslateGemma 4B and 12B | translation | RU↔EN | deleted | Gemma | no | worse than Hy-MT3 |
 
 Not tested yet: Hy-MT3 30B-A3B (download cancelled: too large for a simple set), VibeVoice Streaming 1.5B (speech recognition).
 
-Rejected without a test: GigaChat 4 37B (non-commercial licence), Nemotron 3.5 Transcribe 30B (not streaming, 20 GB), Index-Translate 9B (no independent en→ru evaluation), Qwen4 35B-A3B (31 GB), Hy-SimulMT, Confucius4 and dots.scribe (Russian is not declared), voice2text-cleanup-ru (licence only for someone else's app), Spell-Corrector-RU-4B (spelling, not speech recognition mistakes), Nemotron Speech Streaming EN 0.6B (by FluidAudio's measurements Parakeet Unified is more accurate).
+Rejected without a test: GigaChat 4 37B (non-commercial licence), Nemotron 3.5 Transcribe 30B (not streaming, 20 GB), Index-Translate 9B (no independent en→ru evaluation), Qwen4 35B-A3B (31 GB), Hy-SimulMT, Babelfish-SimulST, LIVoice-Simul, Index-Echo-S2TT, Granite Speech 5.0, Confucius4 and dots.scribe (Russian is not declared), voice2text-cleanup-ru (licence only for someone else's app), Spell-Corrector-RU-4B (spelling, not speech recognition mistakes), Nemotron Speech Streaming EN 0.6B (by FluidAudio's measurements Parakeet Unified is more accurate).
 
 People's scores for en→ru at [WMT26](https://aclanthology.org/2026.wmt-main.48/): Lumen 79.8 (with extra processing, not as a single model), GPT 5.5 76.0, Qingqiu 74.9, Gemma 4 31B 73.7, Yandex-8B 73.0, GPT OSS 20B 49.5. Hy-MT3 came out later.
 

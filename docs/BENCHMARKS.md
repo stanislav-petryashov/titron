@@ -256,6 +256,46 @@ MLX, later replaced by audio.cpp and llama.cpp. MacBook Pro M5 Pro, 48 GB, on ma
 - GigaAM in Swift and Python matches: on 42 minutes of IT speech 7 words of 7316 differ, the WER is the same (12.25%).
 - Translate Gemma 4 Sub E4B, 412 phrases: MetricX 7.45 in MLX (4 bits, 3.9 GB) and 7.39 in llama.cpp (Q4_K_XL, 5.1 GB), difference +0.06 (−0.28..+0.44). Numbers, 40 phrases: MLX made errors in 4, GGUF gave no obvious errors; too few for a conclusion.
 
+## TinyASR instead of GigaAM v4 (29.12.2026)
+
+Question: can a 32 MB recogniser replace GigaAM v4. [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) only recognises speech, it does not translate. MacBook Pro M5 Pro, 48 GB, CPU, 4 threads, Python package `tinyasr` 0.2.0 with the published INT4 pack `en-ru-uk`, packets of 100 ms, virtual clock. The Mac went from battery to mains power between the runs, so the speed is approximate. GigaAM: the saved run of 23.12.2026, 320 ms, MLX. The clips are those of stage 0.5. Script: `asr_tiny.py`.
+
+| On the fly | TinyASR | GigaAM v4 |
+|---|---:|---:|
+| WER, FLEURS EN / FLEURS RU | 9.52 / 8.92 | 9.33 / 8.24 |
+| WER, calls (Earnings22) / meetings (AMI) | 12.73 / 16.97 | 9.40 / 12.52 |
+| WER, English IT speech, 42 min | 9.82 | 12.25 |
+| the same: substitutions + deletions / insertions | 4.3 / 5.5 | 4.2 / 8.1 |
+| the same: names recognised, of 106 | 76 | 83 |
+| WER, Russian IT speech, 35 min | 25.1 | 28.4 |
+| Word first shown, calls, s, p50 / p95 | 0.08 / 0.95 | 0.31 / 0.59 |
+| Word no longer changes, calls, s, p95 | 1.82 | 0.59 |
+| MetricX after Translate Gemma 4 Sub E4B, IT | 6.75 | 6.10 |
+| the same, FLEURS | 2.83 | 2.73 |
+
+- The Russian text is worse with TinyASR on IT speech by 0.65 (+0.23..+1.06); on FLEURS no difference is visible (−0.29..+0.52).
+- The lower WER on English IT speech comes from the insertions: TinyASR leaves out "you know" and repeated words, and the reference is edited for reading. Without fillers and repeats the calls are still worse by 0.8 to 2.9 points and the meetings by 0.2 to 4.7 (`score_clean.py`).
+- On the whole clip TinyASR is not better than on the fly: 13.10 on calls, 23.10 on meetings, 24 empty answers of 700, almost all on clips of about 2 s. The pack `en-es-it-pt` is weaker in English: 15.29 / 18.31 / 31.23 on FLEURS, calls and meetings.
+- The scorer counted "..." as a word. Corrected on 29.12.2026, here and for GigaAM: on calls it has 9.40 instead of 9.55. The older tables keep the old count.
+- Not checked: the power draw, the app, a blind rating of the translations.
+
+## Hikari, Fluid Speech Pro and PLaMo 3 Translate (30.12.2026)
+
+Question: does any of the three models found on 29.12.2026 improve the app. MacBook Pro M5 Pro, 48 GB, on mains power. The clips and the scores are those of the simple chain below. The interval is the difference from the first row, on the same clips.
+
+| Chain, English speech → Russian text | MetricX, IT | MetricX, FLEURS |
+|---|---:|---:|
+| GigaAM v4, whole phrase → Translate Gemma 4 Sub E4B | 5.98 | 1.99 |
+| Fluid Speech Pro, whole phrase → Sub E4B | 6.19 (−0.16..+0.56) | 1.89 (−0.35..+0.16) |
+| GigaAM v4, whole phrase → Sub E2B | 6.43 (+0.05..+0.84) | 2.38 (+0.09..+0.69) |
+| GigaAM v4, whole phrase → PLaMo 3 Translate 2B | 6.71 (+0.25..+1.16) | 2.39 (+0.15..+0.64) |
+| Hikari-medium, audio → Russian on the fly | 11.34 (+4.60..+6.13) | 9.24 (+6.36..+8.09) |
+
+- **Hikari-medium** (MLX, exact mode, context 337, the penalties of the authors' client, `speech_hikari.py`): computing takes 0.51 of the length of the sound, memory 2.4 GB, the first text 1.3 s after the start of a clip (median). It breaks off: 9 empty answers of 317, 24 shorter than half of the E4B translation. It confuses words: cache → cash, tiger can climb → climbing on tigers. Without the penalties, on 60 clips, no difference is visible (IT −0.88..+2.66, FLEURS −1.63..+1.75).
+- **Fluid Speech Pro** (MLX, 8 bits, `asr_fluid.py`) has no mode on the fly. WER against GigaAM v4 on the whole phrase: FLEURS EN 6.05 and 6.51, calls 10.13 and 8.15, meetings 10.89 and 10.05, FLEURS RU 7.87 and 7.08, English IT speech 12.53 and 10.72, Russian IT speech 26.5 and 27.0. In Russian IT speech it writes 109 of 245 English terms in Latin letters and loses 46; GigaAM v4 writes 34 and loses 99.
+- **PLaMo 3 Translate 2B** (Q4_K_M, llama.cpp b13368): 1.06 s for a Russian fragment (median), 2.1 GB. Spanish: MetricX 6.74 on IT speech against 5.62 for E4B and 6.19 for E2B, 2.50 on FLEURS against 2.38 and 2.65. It has no Portuguese: asked for it, it answered in Indonesian.
+- Not checked: a blind rating, the app, an hour in a row.
+
 ## English speech → Spanish and Portuguese (27.12.2026)
 
 Question: which translator to take for these languages. MacBook Pro M5 Pro, 48 GB, on mains power, llama.cpp b13368, Hy-MT3 in MLX (4 bits). The input is the saved text of GigaAM v4, whole phrases, no previous phrases: the conditions of the chain table below. The prompts name "Spanish" and "Brazilian Portuguese". Harness: `lang.sh`, `lang.py`, `e2e_score.py --lang`, `blind_merge.py`.
