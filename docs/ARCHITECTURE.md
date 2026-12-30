@@ -158,7 +158,7 @@ Code: `TitronCore/Audio.swift` (`AudioSource`, `AudioChunk`), `TitronCore/Engine
 
 **Silence.** Speech recognition skips only digital silence: all samples of the chunk are quieter than −80 dB, and it lasts longer than the 2 s pause. The loudness-based voice detector was removed: on steady noise with SNR below 5 dB it lost speech.
 
-**Phrase boundaries.** A full stop, question mark or exclamation mark; a 2 s pause; 10 s of continuous speech. A full stop inside speech cuts the phrase at the finished words, the recognition stream is not interrupted: `finish()` resets its memory and the word time count, so it is called only in a pause, and an offset is added to the times of the following words. A shorter pause makes the translation worse: [BENCHMARKS.md](BENCHMARKS.md), "Improved scheme".
+**Phrase boundaries.** A full stop, question mark or exclamation mark; a 2 s pause; 10 s of continuous speech. A full stop inside speech cuts the phrase at the finished words, the recognition stream is not interrupted: `finish()` resets its memory and the word time count, so it is called only in a pause, and an offset is added to the times of the following words. A shorter pause makes the translation worse: [BENCHMARKS.md](BENCHMARKS.md), "Improved scheme" and "A shorter pause at the end of a phrase".
 
 **Translation guard.** The length of the response is limited by the length of the phrase. Brackets are forbidden if the original has none.
 

@@ -279,6 +279,209 @@ Question: can a 32 MB recogniser replace GigaAM v4. [TinyASR](https://huggingfac
 - The scorer counted "..." as a word. Corrected on 29.12.2026, here and for GigaAM: on calls it has 9.40 instead of 9.55. The older tables keep the old count.
 - Not checked: the power draw, the app, a blind rating of the translations.
 
+## A real video call of developers (30.12.2026)
+
+Question: how the recognisers cope with a real call, what they weigh and how soon the phrases appear. MacBook Pro M5 Pro, 48 GB, on mains power. [Ethereum Core Developer Meeting 87](https://www.youtube.com/watch?v=bGgzALuyY3w), Zoom, 15.05.2020, 10 minutes from 1:10, 40 clips of 6–20 s. The reference is the [notes corrected by people](https://github.com/ethereum/pm/blob/master/AllCoreDevs-EL-Meetings/Meeting%2087.md): they leave out repeats and false starts, so the first column counts only the words of the notes that are missing or wrong (1,027 words), not the extra ones. This is not the WER of the other tables. Terms: 115 names and IT words of the notes. MetricX: Russian after Sub E4B, whole clips without context. Scripts: `prepare_call.py`, `score_call.py`, `mt_scots.py`.
+
+| Recognition | Wrong or missing, % | Terms of 115 | MetricX | Download, GB | Memory, GB |
+|---|---:|---:|---:|---:|---:|
+| Human notes | | | 5.52 | | |
+| Cohere Transcribe 2.0 nano, whole clip | 4.4 | 99 | 7.71 | 0.57 | 0.7 |
+| Cohere Transcribe 2.0, whole clip | 4.4 | 100 | 8.54 | 2.57 | 2.8 |
+| Fluid Speech Pro, whole clip | 4.5 | 100 | | 0.75 | 1.3 |
+| Ribbon 1, whole clip | 4.6 | 102 | | 0.51 | 2.8 |
+| Whisper Large V3 Turbo, whole clip | 4.9 | 99 | 7.43 | 1.61 | 2.6 |
+| Parakeet Ultra, whole clip | 5.1 | 98 | 7.15 | 1.25 | 2.5 |
+| Parakeet Unified int8, whole clip | 5.7 | 96 | | 0.6 | 0.7 |
+| Qwen3-ASR 1.7B, whole clip | 6.0 | 93 | | 2.47 | 3.8 |
+| TinyASR, on the fly | 6.1 | 95 | 7.12 | 0.03 | 0.5 |
+| Voxtral Realtime 4B, delay 480 ms | 6.1 | 98 | | 3.15 | 5.8 |
+| TinyASR, whole clip | 6.3 | 93 | | 0.03 | 0.3 |
+| Nemotron 3.5, 320 ms | 7.0 | 92 | | 1.28 | 2.2 |
+| GigaAM v4, 320 ms (in the app) | 7.2 | 94 | 7.73 | 0.27 | 0.6 |
+| Apple SpeechTranscriber, on the fly | 7.3 | 88 | 8.57 | in the system | not seen |
+| GigaAM v4, whole clip | 7.7 | 92 | | 0.27 | 0.8 |
+| Parakeet Unified int8, 320 ms | 9.2 | 92 | 7.27 | 0.6 | 0.7 |
+| GigaAM Multilingual v2, 320 ms | 10.8 | 89 | | 1.56 | 1.6 |
+| GigaAM Multilingual v2, whole clip | 13.1 | 93 | | 1.56 | 2.2 |
+
+- Against the app's recogniser both Cohere, Fluid, Ribbon, Whisper and Parakeet Ultra are better by the first column, both GigaAM Multilingual modes are worse; for the rest the interval includes zero. In the Russian text no recogniser differs from it: the widest, Cohere 2.0, +0.81 (−0.47..+2.11). Sub E2B after GigaAM v4: 8.31, +0.58 (−0.25..+1.45).
+- Memory is the larger of the resident memory of the process and the MLX peak, in the test programs. GigaAM v4 was measured in MLX, its download is the file of the app; in the app's audio.cpp it takes 0.38 GB. For Core ML the share of the Neural Engine is not seen, Apple works in a process of the system.
+- Word on the screen after it is said, p50 / p95: Parakeet Unified 0.34 / 0.65 s, GigaAM v4 0.35 / 0.67, GigaAM Multilingual v2 0.43 / 0.77, Nemotron 0.69 / 1.17, TinyASR 0.12 / 1.22. The ends of the words come from the timestamps of Fluid Speech Pro. The models without a mode on the fly show nothing until the phrase is over; computing then takes 0.06–0.5 s.
+
+The code of the app (`titron-models`, GigaAM v4 in audio.cpp), the same call at the pace of speech, no failures:
+
+| p50 / p95, s | Sub E4B, 10 min | Sub E2B, 5 min |
+|---|---:|---:|
+| English word | 0.23 / 0.38 | 0.22 / 0.38 |
+| Russian for a word, draft or final | 0.64 / 1.68 | 0.56 / 1.60 |
+| Final translation after the end of the phrase | 2.03 / 3.24 | 2.02 / 4.46 |
+| Phrases | 94 | 47 |
+| Process memory + weights from the file, GB | 0.7 + 5.4 = 6.1 | 0.6 + 3.5 = 4.1 |
+
+- The final translation is later than on the podcasts (0.91 s), and equally so with both translators, so it is not their speed: see the next section.
+- Limits: one call, 10 minutes, borders of the first test are clips and not the phrases of the app. The notes contain mistakes of their own. Not checked: Spanish and Portuguese, a blind rating, a Mac with 16 GB.
+
+## A shorter pause at the end of a phrase (30.12.2026)
+
+Question: can the final translation on a call come sooner if a phrase without a full stop is closed after less than 2 s. MacBook Pro M5 Pro, 48 GB, on mains power. 40 minutes of the call above from 1:10 and 7 minutes of each of three podcasts. The rule of the app is repeated on the times of the words (`pause.py`), so the phrases are modelled; the translation is made by the code of the app, Sub E4B with three previous phrases. MetricX is counted over windows of 20 s or more with borders common to all the rules, 87 on the call and 43 on the podcasts; the interval is the difference from 2 s.
+
+| Pause | MetricX, call | MetricX, podcasts | Words in a phrase, call |
+|---|---:|---:|---:|
+| 2 s (in the app) | 12.80 | 7.16 | 15.7 |
+| 1.2 s, 2 s after an unfinished phrase | +0.30 (−0.11..+0.72) | +0.18 (−0.12..+0.47) | 13.8 |
+| 1.5 s | +0.46 (+0.04..+0.95) | −0.24 (−0.68..+0.06) | 13.6 |
+| 1 s, 2 s after an unfinished phrase | +0.71 (+0.22..+1.17) | +0.75 (+0.18..+1.40) | 12.8 |
+| 1.2 s | +1.03 (+0.52..+1.54) | +0.31 (−0.27..+0.82) | 11.5 |
+| 1 s | +1.93 (+1.35..+2.45) | +0.94 (+0.17..+1.71) | 9.9 |
+
+- An unfinished phrase: fewer than three words, or the last word asks for more, such as "and", "the", "so". By the model the pause closes 29% of the phrases on the call and 7% on the podcasts.
+- The second rule in a separate build of the app's code, 10 minutes of the call at the pace of speech, one run, p50 / p95: final translation 1.48 / 2.32 s instead of 2.03 / 3.24, Russian for a word 0.67 / 1.68 s instead of 0.64 / 1.68, 116 phrases instead of 94.
+
+**Repeated on a call the rule was not chosen on.** Ethereum Core Devs Meeting 81 (21.02.2020, [recording](https://www.youtube.com/watch?v=zSRzlC_dCx8), [notes](https://github.com/ethereum/pm)), 40 minutes from 10:00, 89 windows. The notes retell the speech in places, so the scores are not comparable with the first call, only the two rules with each other. Speed: 10 minutes from 20:00 through the app's code, one run for each cell, p50 / p95.
+
+| | Sub E4B, 2 s | Sub E4B, new rule | Sub E2B, 2 s | Sub E2B, new rule |
+|---|---:|---:|---:|---:|
+| MetricX | 12.82 | +0.30 (−0.09..+0.70) | 13.85 | +0.52 (+0.05..+1.08) |
+| Final translation, s | 1.45 / 3.34 | 1.45 / 2.27 | 1.24 / 3.24 | 1.37 / 2.16 |
+| Phrases | 96 | 120 | 96 | 120 |
+
+- The typical final translation is not faster on this call, only the slowest 5% are, by about 1.1 s.
+- Both calls together, Sub E4B, 175 windows: +0.30 (+0.01..+0.59). 23 windows are worse by 3 or more, 6 are better. The loss is small but real: a thought cut in the middle is translated in pieces.
+- Decision: the pause stays 2 s. The draft of the whole phrase is on the screen after 0.6–0.7 s with either rule, so the shorter pause gains little.
+- Not checked: a blind rating, Spanish and Portuguese.
+
+## Cohere nano re-reads the finished phrase (30.12.2026)
+
+Question: is the Russian text better if GigaAM v4 writes the words on the fly as now, and Cohere Transcribe 2.0 nano (MLX, 8 bits) listens to each finished phrase again before the final translation. MacBook Pro M5 Pro, 48 GB, on mains power. A simulation, not the app: the phrases follow the rule of the app on the times of the words, the translation is made by the app's code, Sub E4B with three previous phrases. Nano gets the sound from 4 s before the phrase; the phrase is found in its text by the words around. 989 phrases, MetricX in windows of 20 s or more, on the Scottish speech in the clips of the transcript. Scripts: `second.py`, `second_en.py`, `second_load.py`.
+
+| Recordings | Windows | MetricX, GigaAM v4 | MetricX, with nano | Difference |
+|---|---:|---:|---:|---:|
+| Call 87, 40 min | 98 | 12.10 | 11.24 | −0.86 (−1.56..−0.17) |
+| Call 81, 40 min | 94 | 12.12 | 11.34 | −0.78 (−1.49..−0.15) |
+| Three podcasts, 21 min | 52 | 7.42 | 7.69 | +0.27 (−0.38..+0.91) |
+| Scottish speech, 10 min | 40 | 17.42 | 15.99 | −1.43 (−2.42..−0.43) |
+
+- On the two calls together 44 windows of 192 are better by 3 or more, 20 are worse. Wrong and missing English words are fewer on all 13 recordings: 8.4–10.7% → 5.4–7.6% on call 87, 2.9–4.6% → 1.4–3.2% on the podcasts, 50.4 and 54.1% → 34.7 and 37.3% on the Scottish speech.
+- Speed beside the running app, 4 minutes of call 81: nano takes 0.12 / 0.18 s for a phrase (p50 / p95), its process 0.77 GB. The app is not slowed: the final translation is 1.15 / 3.70 s after the phrase and 1.13 / 3.67 s without nano. The time of nano would be added to it.
+- Nano writes fillers ("um"), they are removed; the commas around them stay and sometimes spoil the translation. The English on the screen changes when the phrase ends: only 89 phrases of 989 are the same letter for letter.
+- The rejection of the second pass in December ([ADR 0004](adr/0004-single-pass-asr.md)) rests on a faulty script: the search for the phrase border never counted equal words as equal. That measurement, with GigaAM v4 as the second reader, has not been repeated.
+- Not checked: a rating by people, an hour in a row, a Mac with 16 GB.
+
+**Repeated in audio.cpp 0.9.9**, the library of the app, Q8 weights (0.54 GB, `audio-cpp/audio.cpp-gguf`), `transcript_mode=clean` removes the fillers. 1,437 phrases. New recordings: three more podcasts, 21 min, and 5 minutes of each of six company calls from [Earnings22](https://github.com/revdotcom/speech-datasets/tree/main/earnings22) (4481221, 4475604, 4484146, 4471606, 4483912, 4483678), chosen before the run. MetricX, difference made by nano:
+
+| Recordings | Wrong or missing words, % | Sub E4B, Russian | Sub E2B, Russian | Sub E4B, Spanish | Sub E4B, Portuguese |
+|---|---:|---:|---:|---:|---:|
+| Call 87 | 9.7 → 6.9 | −1.11 (−1.87..−0.34) | −1.06 (−1.73..−0.41) | | |
+| Call 81 | 15.3 → 13.6 | −0.77 (−1.45..−0.08) | −1.42 (−2.18..−0.72) | −0.36 (−0.99..+0.23) | −0.50 (−1.02..+0.01) |
+| Six company calls, new | 11.1 → 11.7 | −0.64 (−1.15..−0.16) | −0.88 (−1.44..−0.33) | −0.20 (−0.67..+0.29) | −0.32 (−0.77..+0.11) |
+| Three podcasts | 3.8 → 2.5 | +0.07 (−0.68..+0.77) | −0.72 (−1.56..+0.16) | | |
+| Three podcasts, new | 6.3 → 4.2 | −0.08 (−0.81..+0.77) | −0.71 (−1.48..+0.15) | −0.51 (−1.14..+0.14) | −0.01 (−0.48..+0.48) |
+| Scottish speech | 52.3 → 38.2 | −1.64 (−2.89..−0.47) | −2.08 (−3.05..−1.08) | | |
+
+- Blind rating of 60 random windows, 0–100, the average of two judges (Claude Opus and Sonnet): 65.7 → 70.4, +4.7 (+2.5..+6.9); 39 better, 18 worse, 3 equal. No person has read the translations.
+- Names and terms inside a sentence of the human text: 321 of 473 recognised without nano, 344 with it.
+- Silence, noise and a tone of 3 s: nano writes nothing.
+- Memory +0.61 GB. Beside the running app (4 minutes) 0.11 / 0.18 s for a phrase; the app keeps its speed.
+
+**In the pipeline of the app** (the code is in the branch `second-recogniser`). The same 22 recordings through `titron-models`: the app's `Pipeline`, recognisers and translator, but not its windows and not the capture of sound. Sub E4B into Russian, as fast as possible, 1,446 phrases in each run; MetricX on 407 windows. Script: `second_app.py`.
+
+| Recordings | Windows | MetricX, GigaAM v4 | MetricX, with nano | Difference |
+|---|---:|---:|---:|---:|
+| Call 87 | 97 | 12.17 | 11.22 | −0.95 (−1.67..−0.27) |
+| Call 81 | 93 | 12.11 | 11.42 | −0.68 (−1.40..+0.03) |
+| Six company calls | 71 | 9.20 | 8.58 | −0.61 (−1.21..−0.06) |
+| Scottish speech | 42 | 17.48 | 16.44 | −1.04 (−2.07..−0.02) |
+| Three podcasts | 52 | 7.24 | 7.37 | +0.13 (−0.62..+0.88) |
+| Three podcasts, new | 52 | 9.19 | 9.09 | −0.10 (−0.76..+0.59) |
+| All | 407 | 11.17 | 10.58 | −0.59 (−0.90..−0.30) |
+
+- 76 windows are better by 3 or more, 37 are worse. Nano heard nothing in 2 phrases, the words of GigaAM stayed.
+- At the speed of speech, 4 minutes of call 81, one run of each, s, p50 / p95: a word on the screen 0.21 / 0.37 both without and with nano; the first translation of a word 0.64 / 1.48 → 0.66 / 1.36; the final translation 1.08 / 3.64 → 1.16 / 3.77. Nano takes 0.09 / 0.13 s for a phrase. Memory without the mapped weights of the translator 0.72 → 1.42 GB, the mapped files 5.46 → 6.00 GB.
+- Not checked: the app itself on a live call, an hour in a row, a Mac with 16 GB, a rating by people.
+
+## Cohere nano as the only recogniser (30.12.2026)
+
+Question: can nano replace GigaAM v4. It has no words on the fly, so every 0.5 s it reads the unfinished phrase again from its start. A simulation with a virtual clock, nano in audio.cpp with nothing else running, the phrase rule of the app; 5 minutes of each of six recordings (both calls, two company calls, a podcast, Scottish speech), 62 windows, Sub E4B into Russian. Scripts: `solo.py`, `solo_windows.py`, `solo_demo.py`.
+
+| | GigaAM v4 (the app) | GigaAM v4 + nano | Nano alone |
+|---|---:|---:|---:|
+| MetricX | 15.02 | −2.25 (−3.04..−1.44) | −1.27 (−2.29..−0.28) |
+| Word on the screen in its final place, s, p50 / p95 | 0.37 / 0.63 | 0.37 / 0.63 | 0.29 / 3.03 |
+| Phrases | 255 | 255 | 412 |
+| Phrases of three words or fewer | 8 | 8 | 57 |
+
+- Nano alone is worse than the pair by 0.98 (0.14..1.82). It puts a full stop after an unfinished thought, so the phrases break: "I don't want to say it can't make it or it won't make it. | Without someone driving it".
+- The text on the screen is unstable: 2,689 words changed after they appeared for 4,377 kept, with a word after a changed one counted as changed too. Reading every 0.3 s: 0.18 / 2.80 s and 3,956 changed.
+- Nano is busy 9% of the time at 0.5 s, 16% at 0.3 s. Without GigaAM the app would need about 0.2 GB more than now instead of 0.6 (a calculation).
+- Not checked: the drafts of the translation on such text, another rule for the end of a phrase, the app.
+
+## Ways to join GigaAM v4 and Cohere nano closer (30.12.2026)
+
+Question: does the pair get better if the models help each other more. The baseline is the pair above: nano's text goes to the final translation. The same conditions, Sub E4B into Russian. Scripts: `second.py` with `HOT`, `alt_dev.py`.
+
+| Way | Recordings | Windows | MetricX, difference from the pair |
+|---|---|---:|---:|
+| Both texts go to the translator, as an extra section | call 87 | 98 | +0.09 (−0.29..+0.47) |
+| Both texts go to the translator, as "or: ..." | call 87 | 98 | −0.01 (−0.35..+0.34) |
+| The same | call 81, six company calls | 166 | −0.09 (−0.34..+0.14) |
+| Names given to nano (`hotwords`) | calls 87 and 81 | 192 | −0.22 (−0.42..−0.02) |
+| The same | six company calls | 72 | +0.02 (−0.15..+0.18) |
+
+- The ceiling: if the better of the two translations were always taken, with the human text known, MetricX over 408 windows would be 9.54; GigaAM v4 alone 11.11, the pair 10.39. Taking GigaAM's text when it is longer gives 10.69.
+- The names: 29 for the developer calls, 3–8 for each company, such as a participant would type. The list was written after some of the mistakes had been seen, so the gain may be overstated. Names and terms recognised: 169 → 179 of 239 on the developer calls, 53 → 55 of 88 on the company calls.
+- A list from another subject: the names of the developer calls on the other recordings changed 30 phrases of 737; one got a name nobody said ("Martin").
+- `hotwords` for nano needs audio.cpp 0.9.10, a preview on 29.12.2026; 0.9.9 in the app refuses it. The built-in list of terms does not fit the limit of 8,192 states.
+
+## Scottish accent (30.12.2026)
+
+Question: how the models chosen and rejected earlier cope with live Scottish speech. MacBook Pro M5 Pro, 48 GB, on mains power. Two conversations from the [SCOTS corpus](https://www.scottishcorpus.ac.uk/) of the University of Glasgow, 5 minutes of each: [two women in Glasgow](https://www.scottishcorpus.ac.uk/document/?documentid=1384) (2005, 16:31–21:29) and [three sisters from Ayr with an interviewer](https://www.scottishcorpus.ac.uk/document/?documentid=27) (2003, 29:54–34:53). The terms allow research and forbid distribution, so neither the sound nor the transcript is in git.
+
+42 clips of 11–20 s, cut by the marks of the transcript, without context. About 23% of the words are said over someone else. Before counting, Scots spelling is turned into English (doon → down, didnae → didn't) on both sides, and fillers and repeats are dropped. MetricX: Russian text after Sub E4B against the human transcript. Scripts: `prepare_scots.py`, `score_scots.py`, `mt_scots.py`, `speakers_scots.py`.
+
+| Recognition | WER, % | Glasgow | Ayr | MetricX |
+|---|---:|---:|---:|---:|
+| Human transcript | | | | 9.33 |
+| Cohere Transcribe 2.0, whole clip | 17.2 | 18.2 | 16.2 | 11.61 |
+| Parakeet Ultra, whole clip | 20.0 | 21.3 | 18.6 | 12.46 |
+| Cohere Transcribe 2.0 nano, whole clip | 21.6 | 24.3 | 18.9 | 12.56 |
+| Whisper Large V3 Turbo, whole clip | 21.7 | 24.0 | 19.4 | 11.62 |
+| Fluid Speech Pro, whole clip | 21.9 | 22.6 | 21.2 | 12.29 |
+| Ribbon 1, whole clip | 22.3 | 24.0 | 20.6 | 13.18 |
+| Qwen3-ASR 1.7B, whole clip | 23.6 | 24.4 | 22.8 | 13.47 |
+| Parakeet Unified int8, whole clip | 24.4 | 25.8 | 23.1 | 12.22 |
+| Apple SpeechTranscriber, on the fly | 29.1 | 32.0 | 26.1 | 14.38 |
+| Voxtral Realtime 4B, delay 480 ms | 29.3 | 30.5 | 28.1 | 13.93 |
+| GigaAM Multilingual v2, whole clip | 32.3 | 35.4 | 29.1 | 13.02 |
+| GigaAM v4, whole clip | 33.2 | 38.7 | 27.6 | 13.37 |
+| Parakeet Unified int8, 320 ms | 35.0 | 37.9 | 32.1 | 14.28 |
+| Nemotron 3.5, 320 ms | 35.7 | 40.3 | 31.1 | 15.10 |
+| Nemotron 3.5, 1120 ms | 35.7 | 40.0 | 31.3 | 15.37 |
+| TinyASR, whole clip | 36.2 | 37.7 | 34.6 | 14.48 |
+| TinyASR, on the fly | 36.7 | 38.3 | 35.1 | 16.39 |
+| GigaAM Multilingual v2, 320 ms | 40.7 | 44.5 | 36.8 | 14.94 |
+| GigaAM v4, 320 ms (in the app) | 42.4 | 47.0 | 37.8 | 16.02 |
+
+- The recogniser of the app is the last by WER; only for GigaAM Multilingual v2 at 320 ms does the interval of the difference include zero. It leaves out 28% of the words, Cohere 9%. Loudness is not the cause: with the clips raised from −31 to −20 dBFS the WER is the same, 42.4. In 2 clips of 42 it wrote Russian words.
+- By MetricX the gain over the app's recogniser is 4.42 (3.30..5.65) for Cohere, 1.74 (0.30..3.04) for Parakeet Unified at 320 ms and 1.64 (0.42..2.86) for Apple. For Nemotron, GigaAM Multilingual v2 at 320 ms and TinyASR on the fly no difference is visible.
+- Sound → Russian in one model: Canary 1B v2 13.86, Gemma 4 E4B 19.37 (39 answers of 42 not in Russian) and 20.93 with the transcript first (11 of 42), Hikari-medium 20.60.
+- Nemotron 3 Diarization, each 5 minutes as one stream, preset `low`: the right voice for 100% of the words in Glasgow and 99.3% in Ayr. Counted on stretches of 2 or more words where one person speaks, 752 and 749 words.
+
+| Translator, MetricX | Human transcript | After Cohere 2.0 | After GigaAM v4, 320 ms |
+|---|---:|---:|---:|
+| Yandex-8B-WMT26 | 8.10 | 10.53 | 14.58 |
+| Translate Gemma 4 Sub E4B (in the app) | 9.33 | 11.61 | 16.02 |
+| Translate Gemma 4 Sub E2B (in the app) | 9.72 | 12.21 | 16.90 |
+| Hy-MT3 7B | 9.94 | 11.27 | 16.76 |
+| Qingqiu-MT 9B | 9.95 | 11.88 | 17.09 |
+| PLaMo 3 Translate 2B | 10.16 | 12.44 | 18.04 |
+| Qwen-MT-Lumen 14.8B | 10.43 | 11.82 | 16.32 |
+| Hy-MT3 1.8B | 11.80 | 13.32 | 18.56 |
+| Apple Translation | 12.53 | 14.66 | 20.57 |
+
+- Recognition matters more here than the translator: replacing GigaAM v4 on the fly with Cohere gives 4.42, replacing E4B with Yandex-8B 1.45 (0.37..2.43).
+- Limits: two recordings and six voices, old sound compressed to MP3. Broken phrases make MetricX high even for the human transcript. Not checked: the app itself with its own phrase borders and context, delays, Spanish and Portuguese, a blind rating, the text editors and general language models.
+
 ## Hikari, Fluid Speech Pro and PLaMo 3 Translate (30.12.2026)
 
 Question: does any of the three models found on 29.12.2026 improve the app. MacBook Pro M5 Pro, 48 GB, on mains power. The clips and the scores are those of the simple chain below. The interval is the difference from the first row, on the same clips.
